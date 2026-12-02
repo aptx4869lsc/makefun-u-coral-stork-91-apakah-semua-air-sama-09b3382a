@@ -13,34 +13,34 @@
     "label": "Hujan Bandung",
     "volume_ml": 250,
     "temperature_c": 24,
-    "dissolved_solids_mg_l": 48,
+    "dissolved_solids_mg_l": 45,
     "ph": 6.8,
-    "source": "rain"
+    "source": "hujan"
   },
   {
     "id": "well-semarang",
     "label": "Sumur Semarang",
     "volume_ml": 1000,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 740,
-    "ph": 7.6,
-    "source": "well"
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 780,
+    "ph": 7.5,
+    "source": "sumur"
   },
   {
-    "id": "sea-bali",
-    "label": "Air laut Bali",
+    "id": "sea-surabaya",
+    "label": "Laut Surabaya",
     "volume_ml": 750,
-    "temperature_c": 27,
-    "dissolved_solids_mg_l": 35000,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 34000,
     "ph": 8.1,
-    "source": "sea"
+    "source": "laut"
   },
   {
-    "id": "distil-lab",
-    "label": "Destilat laboratorium",
+    "id": "distilled-lab",
+    "label": "Destilasi laboratorium",
     "volume_ml": 100,
     "temperature_c": 22,
-    "dissolved_solids_mg_l": 5,
+    "dissolved_solids_mg_l": 2,
     "ph": 7.0,
     "source": "lab"
   }
