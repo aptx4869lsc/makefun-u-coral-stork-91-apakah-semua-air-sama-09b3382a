@@ -14,62 +14,66 @@ interface Sample {
   source?: string;
 }
 
+interface Report {
+  count: number;
+  categories: Record<string, number>;
+  samples: Array<{
+    id: string;
+    label: string;
+    category: string;
+    density_kg_m3: number;
+  }>;
+}
+
 function readSamples(dir: string): Sample[] {
   const file = path.join(dir, 'samples.json');
   const raw = fs.readFileSync(file, 'utf8');
-  const parsed = JSON.parse(raw);
-  const list = Array.isArray(parsed) ? parsed : parsed.samples;
-  if (!Array.isArray(list)) {
-    throw new Error('samples.json must be an array or {samples:[...]}');
-  }
-  return list as Sample[];
+  const parsed: unknown = JSON.parse(raw);
+  const list: unknown[] = Array.isArray(parsed) ? parsed : (parsed as { samples?: unknown[] }).samples ?? [];
+  return list.map((item, index) => {
+    const s = item as Record<string, unknown>;
+    const num = (key: string, fallback: number): number => {
+      const v = s[key];
+      return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+    };
+    return {
+      id: String(s.id ?? `sample-${index + 1}`),
+      label: String(s.label ?? s.id ?? `sample-${index + 1}`),
+      volume_ml: num('volume_ml', 0),
+      temperature_c: num('temperature_c', 20),
+      dissolved_solids_mg_l: num('dissolved_solids_mg_l', 0),
+      ph: typeof s.ph === 'number' ? s.ph : undefined,
+      source: typeof s.source === 'string' ? s.source : undefined,
+    };
+  });
 }
 
-function classify(sample: Sample): string {
-  const tds = sample.dissolved_solids_mg_l;
-  if (tds < 300) return 'fresh';
-  if (tds < 1000) return 'brackish';
-  return 'saline';
+function categoryOf(dissolved: number): string {
+  if (dissolved < 50) return 'pure';
+  if (dissolved < 300) return 'fresh';
+  if (dissolved < 1000) return 'brackish';
+  if (dissolved < 35000) return 'saline';
+  return 'brine';
 }
 
-function densityKgPerMl(sample: Sample): number {
-  const tds = sample.dissolved_solids_mg_l;
-  const temp = sample.temperature_c;
-  const base = 1.0 - 0.0002 * (tds / 1000);
-  const tempAdj = 0.00021 * (temp - 4);
-  return base - tempAdj;
-}
-
-function buildReport(samples: Sample[]): Record<string, unknown> {
-  const rows = samples.map((s) => ({
-    id: s.id,
-    label: s.label,
-    volume_ml: s.volume_ml,
-    temperature_c: s.temperature_c,
-    dissolved_solids_mg_l: s.dissolved_solids_mg_l,
-    ph: s.ph ?? null,
-    source: s.source ?? null,
-    classification: classify(s),
-    density_kg_per_ml: Number(densityKgPerMl(s).toFixed(6)),
-  }));
-  const counts: Record<string, number> = {};
-  for (const s of samples) {
-    const c = classify(s);
-    counts[c] = (counts[c] ?? 0) + 1;
-  }
-  return {
-    sample_count: samples.length,
-    classification_counts: counts,
-    samples: rows,
-  };
+function densityOf(sample: Sample): number {
+  const t = sample.temperature_c;
+  const base = 999.842594 + 6.793952e-2 * t - 9.095290e-3 * t * t + 1.001685e-4 * Math.pow(t, 3) - 1.120083e-6 * Math.pow(t, 4) + 6.536332e-9 * Math.pow(t, 5);
+  const salt = sample.dissolved_solids_mg_l / 1000;
+  return Math.round((base + 0.8245 * salt) * 1000) / 1000;
 }
 
 function main(): void {
   const samples = readSamples(INPUT_DIR);
-  const report = buildReport(samples);
+  const categories: Record<string, number> = {};
+  const rows = samples.map((s) => {
+    const category = categoryOf(s.dissolved_solids_mg_l);
+    categories[category] = (categories[category] ?? 0) + 1;
+    return { id: s.id, label: s.label, category, density_kg_m3: densityOf(s) };
+  });
+  const report: Report = { count: samples.length, categories, samples: rows };
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const outFile = path.join(OUTPUT_DIR, 'report.json');
-  fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
 }
 
 main();
