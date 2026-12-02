@@ -14,64 +14,87 @@ interface Sample {
   source?: string;
 }
 
-function readSamples(file: string): Sample[] {
+interface Result {
+  id: string;
+  label: string;
+  volume_ml: number;
+  temperature_c: number;
+  dissolved_solids_mg_l: number;
+  ph: number | null;
+  source: string | null;
+  category: string;
+  density_kg_m3: number;
+  is_potable: boolean;
+}
+
+function readSamples(dir: string): Sample[] {
+  const file = path.join(dir, 'samples.json');
+  if (!fs.existsSync(file)) {
+    throw new Error(`samples.json not found in ${dir}`);
+  }
   const raw = fs.readFileSync(file, 'utf8');
   const parsed = JSON.parse(raw);
-  const list: unknown[] = Array.isArray(parsed)
-    ? parsed
-    : parsed && typeof parsed === 'object' && Array.isArray((parsed as { samples?: unknown[] }).samples)
-      ? (parsed as { samples: unknown[] }).samples
-      : [];
-  return list.map((item, index) => {
-    const record = item as Record<string, unknown>;
-    const num = (key: string): number => {
-      const value = Number(record[key]);
-      return Number.isFinite(value) ? value : 0;
-    };
-    return {
-      id: String(record.id ?? `sample-${index + 1}`),
-      label: String(record.label ?? ''),
-      volume_ml: num('volume_ml'),
-      temperature_c: num('temperature_c'),
-      dissolved_solids_mg_l: num('dissolved_solids_mg_l'),
-      ...(record.ph !== undefined ? { ph: num('ph') } : {}),
-      ...(record.source !== undefined ? { source: String(record.source) } : {}),
-    };
-  });
+  const list: unknown = Array.isArray(parsed) ? parsed : (parsed as { samples?: unknown[] }).samples;
+  if (!Array.isArray(list)) {
+    throw new Error('samples.json must be an array or {samples:[...]}');
+  }
+  return list as Sample[];
 }
 
-function classify(sample: Sample): string {
-  const solids = sample.dissolved_solids_mg_l;
-  if (solids < 50) return 'pure';
-  if (solids < 500) return 'low-mineral';
-  if (solids < 1500) return 'moderate-mineral';
-  return 'high-mineral';
+function categoryOf(dissolved: number): string {
+  if (dissolved < 300) return 'fresh';
+  if (dissolved < 1000) return 'brackish';
+  if (dissolved < 10000) return 'saline';
+  return 'hypersaline';
 }
 
-function densityEstimate(sample: Sample): number {
-  const base = 1 + (sample.dissolved_solids_mg_l / 1_000_000) * 0.7;
-  const temperatureAdjustment = -(sample.temperature_c - 4) * 0.0002;
-  return Number((base + temperatureAdjustment).toFixed(6));
+function isPotable(s: Sample): boolean {
+  if (s.ph !== undefined && (s.ph < 6.5 || s.ph > 8.5)) return false;
+  return s.dissolved_solids_mg_l < 600;
+}
+
+function densityOf(s: Sample): number {
+  const t = s.temperature_c;
+  const base = 1000 - 0.0065 * t;
+  const solids = 0.0007 * s.dissolved_solids_mg_l;
+  return Math.round((base + solids) * 1000) / 1000;
 }
 
 function main(): void {
-  const inputFile = path.join(INPUT_DIR, 'samples.json');
-  const samples = readSamples(inputFile);
+  const samples = readSamples(INPUT_DIR);
+  const results: Result[] = samples.map((s) => ({
+    id: s.id,
+    label: s.label,
+    volume_ml: s.volume_ml,
+    temperature_c: s.temperature_c,
+    dissolved_solids_mg_l: s.dissolved_solids_mg_l,
+    ph: s.ph ?? null,
+    source: s.source ?? null,
+    category: categoryOf(s.dissolved_solids_mg_l),
+    density_kg_m3: densityOf(s),
+    is_potable: isPotable(s),
+  }));
+
+  const counts: Record<string, number> = {};
+  for (const r of results) {
+    counts[r.category] = (counts[r.category] ?? 0) + 1;
+  }
+
   const report = {
-    question: 'Apakah semua air sama?',
-    answer: 'Tidak. Air berbeda berdasarkan padatan terlarut, suhu, pH, dan sumbernya.',
-    sample_count: samples.length,
-    samples: samples.map((sample) => ({
-      id: sample.id,
-      label: sample.label,
-      classification: classify(sample),
-      density_estimate_kg_per_m3: densityEstimate(sample),
-      ...(sample.ph !== undefined ? { ph: sample.ph } : {}),
-      ...(sample.source !== undefined ? { source: sample.source } : {}),
-    })),
+    generated_by: 'apakah-semua-air-sama',
+    sample_count: results.length,
+    categories: counts,
+    samples: results,
   };
+
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+  const out = path.join(OUTPUT_DIR, 'report.json');
+  fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n', 'utf8');
+
+  const potable = results.filter((r) => r.is_potable).length;
+  process.stdout.write(
+    `wrote ${out}: ${results.length} samples, ${potable} potable, categories ${JSON.stringify(counts)}\n`,
+  );
 }
 
 main();
