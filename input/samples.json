@@ -13,35 +13,44 @@
     "label": "Hujan Bandung",
     "volume_ml": 250,
     "temperature_c": 24,
-    "dissolved_solids_mg_l": 45,
-    "ph": 6.8,
-    "source": "hujan"
+    "dissolved_solids_mg_l": 48,
+    "ph": 5.8,
+    "source": "rain"
   },
   {
     "id": "well-semarang",
     "label": "Sumur Semarang",
     "volume_ml": 1000,
-    "temperature_c": 26,
-    "dissolved_solids_mg_l": 780,
-    "ph": 7.5,
-    "source": "sumur"
-  },
-  {
-    "id": "sea-surabaya",
-    "label": "Laut Surabaya",
-    "volume_ml": 750,
     "temperature_c": 30,
-    "dissolved_solids_mg_l": 34000,
-    "ph": 8.1,
-    "source": "laut"
+    "dissolved_solids_mg_l": 620,
+    "ph": 7.6,
+    "source": "well"
   },
   {
-    "id": "distilled-lab",
-    "label": "Destilasi laboratorium",
-    "volume_ml": 100,
-    "temperature_c": 22,
-    "dissolved_solids_mg_l": 2,
+    "id": "sea-bali",
+    "label": "Air laut Bali",
+    "volume_ml": 750,
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 35000,
+    "ph": 8.1,
+    "source": "sea"
+  },
+  {
+    "id": "tap-surabaya",
+    "label": "Air ledeng Surabaya",
+    "volume_ml": 400,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 285,
     "ph": 7.0,
-    "source": "lab"
+    "source": "PDAM"
+  },
+  {
+    "id": "river-bogor",
+    "label": "Sungai Bogor",
+    "volume_ml": 600,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 210,
+    "ph": 6.9,
+    "source": "river"
   }
 ]
