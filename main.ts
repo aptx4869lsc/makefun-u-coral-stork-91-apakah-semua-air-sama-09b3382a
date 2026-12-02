@@ -14,61 +14,64 @@ interface Sample {
   source?: string;
 }
 
-function readSamples(): Sample[] {
-  const file = path.join(INPUT_DIR, 'samples.json');
+function readSamples(file: string): Sample[] {
   const raw = fs.readFileSync(file, 'utf8');
   const parsed = JSON.parse(raw);
-  if (Array.isArray(parsed)) return parsed as Sample[];
-  if (parsed && Array.isArray(parsed.samples)) return parsed.samples as Sample[];
-  throw new Error('samples.json must be an array or {samples:[...]}');
+  const list: unknown[] = Array.isArray(parsed)
+    ? parsed
+    : parsed && typeof parsed === 'object' && Array.isArray((parsed as { samples?: unknown[] }).samples)
+      ? (parsed as { samples: unknown[] }).samples
+      : [];
+  return list.map((item, index) => {
+    const record = item as Record<string, unknown>;
+    const num = (key: string): number => {
+      const value = Number(record[key]);
+      return Number.isFinite(value) ? value : 0;
+    };
+    return {
+      id: String(record.id ?? `sample-${index + 1}`),
+      label: String(record.label ?? ''),
+      volume_ml: num('volume_ml'),
+      temperature_c: num('temperature_c'),
+      dissolved_solids_mg_l: num('dissolved_solids_mg_l'),
+      ...(record.ph !== undefined ? { ph: num('ph') } : {}),
+      ...(record.source !== undefined ? { source: String(record.source) } : {}),
+    };
+  });
 }
 
-function classify(ds: number): string {
-  if (ds < 1000) return 'fresh';
-  if (ds <= 2000) return 'brackish';
-  if (ds <= 5000) return 'saline';
-  return 'brine';
+function classify(sample: Sample): string {
+  const solids = sample.dissolved_solids_mg_l;
+  if (solids < 50) return 'pure';
+  if (solids < 500) return 'low-mineral';
+  if (solids < 1500) return 'moderate-mineral';
+  return 'high-mineral';
 }
 
-function density(ds: number, tempC: number): number {
-  const base = 999.842594 + 6.793952e-2 * tempC - 9.095290e-3 * tempC * tempC
-    + 1.001685e-4 * tempC * tempC * tempC - 1.120083e-6 * tempC * tempC * tempC * tempC
-    + 6.536332e-9 * tempC * tempC * tempC * tempC * tempC;
-  const salt = ds / 1e6;
-  return base + 0.824493 * salt * 1000;
-}
-
-function round(value: number, digits: number): number {
-  const f = Math.pow(10, digits);
-  return Math.round((value + Number.EPSILON) * f) / f;
+function densityEstimate(sample: Sample): number {
+  const base = 1 + (sample.dissolved_solids_mg_l / 1_000_000) * 0.7;
+  const temperatureAdjustment = -(sample.temperature_c - 4) * 0.0002;
+  return Number((base + temperatureAdjustment).toFixed(6));
 }
 
 function main(): void {
-  const samples = readSamples();
-  const records = samples.map((s) => {
-    const cat = classify(s.dissolved_solids_mg_l);
-    const rho = density(s.dissolved_solids_mg_l, s.temperature_c);
-    const massG = rho * s.volume_ml;
-    return {
-      id: s.id,
-      label: s.label,
-      category: cat,
-      density_kg_m3: round(rho / 1000, 6),
-      mass_g: round(massG, 4),
-      verdict: cat === 'fresh' ? 'similar' : 'different',
-    };
-  });
+  const inputFile = path.join(INPUT_DIR, 'samples.json');
+  const samples = readSamples(inputFile);
   const report = {
-    generated: ' Apakah Semua Air Sama? deterministic report',
-    count: records.length,
-    fresh: records.filter((r) => r.category === 'fresh').length,
-    non_fresh: records.filter((r) => r.category !== 'fresh').length,
-    all_same: records.every((r) => r.category === 'fresh'),
-    samples: records,
+    question: 'Apakah semua air sama?',
+    answer: 'Tidak. Air berbeda berdasarkan padatan terlarut, suhu, pH, dan sumbernya.',
+    sample_count: samples.length,
+    samples: samples.map((sample) => ({
+      id: sample.id,
+      label: sample.label,
+      classification: classify(sample),
+      density_estimate_kg_per_m3: densityEstimate(sample),
+      ...(sample.ph !== undefined ? { ph: sample.ph } : {}),
+      ...(sample.source !== undefined ? { source: sample.source } : {}),
+    })),
   };
-  if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
 }
 
 main();
-// revised in build pass 2: tightened output

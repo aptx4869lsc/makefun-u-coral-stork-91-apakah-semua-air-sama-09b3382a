@@ -1,0 +1,38 @@
+[
+  {
+    "id": "tap-jakarta",
+    "label": "Air ledeng Jakarta",
+    "volume_ml": 500,
+    "temperature_c": 28,
+    "dissolved_solids_mg_l": 312,
+    "ph": 7.2,
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-bandung",
+    "label": "Hujan Bandung",
+    "volume_ml": 250,
+    "temperature_c": 22,
+    "dissolved_solids_mg_l": 18,
+    "ph": 6.1,
+    "source": "rain gauge"
+  },
+  {
+    "id": "well-bogor",
+    "label": "Sumur Bogor",
+    "volume_ml": 1000,
+    "temperature_c": 24,
+    "dissolved_solids_mg_l": 940,
+    "ph": 7.8,
+    "source": "borehole"
+  },
+  {
+    "id": "sea-south-china",
+    "label": "Laut Cina Selatan",
+    "volume_ml": 750,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 35200,
+    "ph": 8.1,
+    "source": "surface sample"
+  }
+]
