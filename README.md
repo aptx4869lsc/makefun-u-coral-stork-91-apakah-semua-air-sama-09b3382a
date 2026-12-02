@@ -1,6 +1,6 @@
 # Apakah Semua Air Sama?
 
-Deterministic Node.js entry that reads water sample records from `/input/samples.json`, classifies each sample by dissolved solids, pH and source, computes a temperature-adjusted density estimate, and writes a byte-stable report to `/output/report.json`.
+Deterministic Node.js entry that reads water sample records from `/input/samples.json`, classifies each sample by dissolved solids, computes a temperature-adjusted density estimate, and writes a byte-stable report to `/output/report.json`.
 
 Run with:
 
