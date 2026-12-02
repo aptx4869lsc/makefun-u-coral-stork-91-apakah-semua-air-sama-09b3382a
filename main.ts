@@ -10,158 +10,101 @@ interface Sample {
   volume_ml: number;
   temperature_c: number;
   dissolved_solids_mg_l: number;
-  ph: number;
-  source: string;
+  ph?: number;
+  source?: string;
 }
 
-function readJson(file: string): any {
+function readSamples(file: string): Sample[] {
   const raw = fs.readFileSync(file, 'utf8');
-  return JSON.parse(raw);
-}
-
-function isPlainObject(v: any): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
-function asNumber(v: unknown): number | null {
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'string') {
-    const n = Number(v);
-    if (Number.isFinite(n)) return n;
+  const data = JSON.parse(raw) as unknown;
+  if (Array.isArray(data)) return data as Sample[];
+  if (data && typeof data === 'object') {
+    const obj = data as Record<string, unknown>;
+    if (Array.isArray(obj.samples)) return obj.samples as Sample[];
+    if (Array.isArray(obj.records)) return obj.records as Sample[];
+    if (Array.isArray(obj.data)) return obj.data as Sample[];
   }
-  return null;
+  throw new Error('input must be an array or an object with a samples/records/data array');
 }
 
-function asString(v: unknown): string | null {
-  if (typeof v === 'string' && v.length > 0) return v;
-  return null;
+function num(v: unknown, fallback = 0): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) return Number(v);
+  return fallback;
 }
 
-function classifyTDS(tds: number): string {
-  if (tds < 300) return 'fresh';
-  if (tds <= 1000) return 'moderate';
-  return 'high';
+function classify(ss: number): string {
+  if (ss < 1000) return 'fresh';
+  if (ss < 3500) return 'brackish';
+  if (ss < 35000) return 'saline';
+  return 'hypersaline';
 }
 
-function classifyPH(ph: number): string {
+function classifyBySource(src: string | undefined): string {
+  const s = (src || '').trim().toLowerCase();
+  if (!s) return 'unknown';
+  if (s.includes('tap') || s.includes('municipal') || s.includes('city')) return 'tap';
+  if (s.includes('well') || s.includes('ground')) return 'well';
+  if (s.includes('rain') || s.includes('atmospheric')) return 'rain';
+  if (s.includes('bottled') || s.includes('spring') || s.includes('mineral')) return 'bottled';
+  if (s.includes('sea') || s.includes('ocean')) return 'sea';
+  if (s.includes('lake') || s.includes('river') || s.includes('surface')) return 'surface';
+  if (s.includes('waste') || s.includes('recycl')) return 'wastewater';
+  return 'other';
+}
+
+function classifyByPh(ph: number): string {
   if (ph < 6.5) return 'acidic';
   if (ph <= 8.5) return 'neutral';
   return 'basic';
 }
 
-function classifySource(src: string): string {
-  const s = src.toLowerCase();
-  if (s.includes('tap')) return 'tap';
-  if (s.includes('bottle') || s.includes('mineral')) return 'bottled';
-  if (s.includes('well')) return 'well';
-  if (s.includes('sea') || s.includes('ocean')) return 'seawater';
-  if (s.includes('rain') || s.includes('distill')) return 'distilled';
-  return 'other';
+function densityEstimate(ss: number, tempC: number): number {
+  const base = 1000 + 0.7 * (ss / 1000);
+  const tempFactor = 1 - 0.0002 * (tempC - 20);
+  return Math.round(base * tempFactor * 1000) / 1000;
 }
 
-function classifySample(s: Sample): string {
-  const tdsClass = classifyTDS(s.dissolved_solids_mg_l);
-  const phClass = classifyPH(s.ph);
-  const srcClass = classifySource(s.source);
-  return [tdsClass, phClass, srcClass].join('/');
-}
+function main(): void {
+  const inputFile = path.join(INPUT_DIR, 'samples.json');
+  const samples = readSamples(inputFile);
 
-function densityEstimate(s: Sample): number {
-  const t = s.temperature_c;
-  const tds = s.dissolved_solids_mg_l;
-  const base = 999.842594 + 6.793952e-2 * t - 9.095290e-3 * t * t
-    + 1.001685e-4 * t * t * t - 1.120083e-6 * t * t * t * t
-    + 6.536332e-9 * t * t * t * t * t;
-  const correction = tds / 1000 * 0.7;
-  return Math.round((base + correction) * 1e6) / 1e6;
-}
-
-function buildReport(samples: Sample[]) {
   const rows = samples.map((s) => {
-    const tdsClass = classifyTDS(s.dissolved_solids_mg_l);
-    const phClass = classifyPH(s.ph);
-    const srcClass = classifySource(s.source);
+    const ss = num(s.dissolved_solids_mg_l, 0);
+    const temp = num(s.temperature_c, 20);
+    const ph = num(s.ph, 7);
+    const source = typeof s.source === 'string' ? s.source : '';
+    const category = classify(ss);
+    const sourceClass = classifyBySource(source);
+    const phClass = classifyByPh(ph);
+    const density = densityEstimate(ss, temp);
+    const equal = ss < 1000 && phClass === 'neutral';
     return {
-      id: s.id,
-      label: s.label,
-      volume_ml: s.volume_ml,
-      temperature_c: s.temperature_c,
-      dissolved_solids_mg_l: s.dissolved_solids_mg_l,
-      ph: s.ph,
-      source: s.source,
-      tds_class: tdsClass,
+      id: String(s.id ?? ''),
+      label: String(s.label ?? ''),
+      category,
+      source_class: sourceClass,
       ph_class: phClass,
-      source_class: srcClass,
-      classification: classifySample(s),
-      density_kg_m3: densityEstimate(s),
+      density_kg_m3: density,
+      same_as_pure_water: equal,
     };
   });
 
   const counts: Record<string, number> = {};
   for (const r of rows) {
-    counts[r.classification] = (counts[r.classification] || 0) + 1;
-  }
-  const classification_counts = {};
-  for (const key of Object.keys(counts).sort()) {
-    classification_counts[key] = counts[key];
+    counts[r.category] = (counts[r.category] || 0) + 1;
   }
 
-  const totalVolume = rows.reduce((acc, r) => acc + r.volume_ml, 0);
-  const avgTDS = rows.length
-    ? rows.reduce((acc, r) => acc + r.dissolved_solids_mg_l, 0) / rows.length
-    : 0;
-  const avgDensity = rows.length
-    ? rows.reduce((acc, r) => acc + r.density_kg_m3, 0) / rows.length
-    : 0;
-
-  return {
+  const report = {
+    question: 'Apakah semua air sama?',
+    answer: 'Tidak, air berbeda berdasarkan padatan terlarut, pH, sumber, dan suhu.',
     sample_count: rows.length,
-    total_volume_ml: Math.round(totalVolume * 1e6) / 1e6,
-    average_dissolved_solids_mg_l: Math.round(avgTDS * 1e6) / 1e6,
-    average_density_kg_m3: Math.round(avgDensity * 1e6) / 1e6,
-    classification_counts,
+    category_counts: counts,
     samples: rows,
   };
-}
 
-function main(): void {
-  const inputFile = path.join(INPUT_DIR, 'samples.json');
-  const data = readJson(inputFile);
-  const rawSamples = Array.isArray(data) ? data : data.samples;
-  if (!Array.isArray(rawSamples)) {
-    throw new Error('samples.json must contain an array of samples');
-  }
-
-  const samples: Sample[] = [];
-  for (const item of rawSamples) {
-    if (!isPlainObject(item)) continue;
-    const id = asString(item.id);
-    const label = asString(item.label) || '';
-    const volume = asNumber(item.volume_ml);
-    const temp = asNumber(item.temperature_c);
-    const tds = asNumber(item.dissolved_solids_mg_l);
-    const ph = asNumber(item.ph);
-    const source = asString(item.source) || 'unknown';
-    if (id === null || volume === null || temp === null || tds === null || ph === null) {
-      continue;
-    }
-    samples.push({
-      id: id,
-      label: label,
-      volume_ml: volume,
-      temperature_c: temp,
-      dissolved_solids_mg_l: tds,
-      ph: ph,
-      source: source,
-    });
-  }
-
-  const report = buildReport(samples);
-  if (!fs.existsSync(OUTPUT_DIR)) {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  }
-  const outFile = path.join(OUTPUT_DIR, 'report.json');
-  fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
 }
 
 main();
