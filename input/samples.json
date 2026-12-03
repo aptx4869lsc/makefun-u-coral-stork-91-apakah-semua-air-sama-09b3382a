@@ -13,62 +13,35 @@
     "label": "Hujan Bandung",
     "volume_ml": 250,
     "temperature_c": 24,
-    "dissolved_solids_mg_l": 85,
-    "ph": 6.8,
-    "source": "rain"
+    "dissolved_solids_mg_l": 18,
+    "ph": 6.1,
+    "source": "hujan"
   },
   {
-    "id": "sea-bali",
-    "label": "Air laut Bali",
+    "id": "well-surabaya",
+    "label": "Sumur Surabaya",
     "volume_ml": 1000,
     "temperature_c": 30,
-    "dissolved_solids_mg_l": 35000,
-    "ph": 8.1,
-    "source": "ocean"
+    "dissolved_solids_mg_l": 740,
+    "ph": 7.8,
+    "source": "sumur"
   },
   {
-    "id": "well-semarang",
-    "label": "Sumur Semarang",
+    "id": "borehole-semarang",
+    "label": "Borongan Semarang",
     "volume_ml": 750,
-    "temperature_c": 26,
-    "dissolved_solids_mg_l": 620,
-    "ph": 7.5,
-    "source": "well"
-  },
-  {
-    "id": "tap-surabaya",
-    "label": "Air ledeng Surabaya",
-    "volume_ml": 500,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 340,
-    "ph": 7.3,
-    "source": "PDAM"
-  },
-  {
-    "id": "river-solo",
-    "label": "Sungai Solo",
-    "volume_ml": 400,
     "temperature_c": 27,
-    "dissolved_solids_mg_l": 210,
-    "ph": 7.0,
-    "source": "river"
+    "dissolved_solids_mg_l": 1240,
+    "ph": 8.0,
+    "source": "borongan"
   },
   {
-    "id": "borehole-medan",
-    "label": "Borongan Medan",
-    "volume_ml": 600,
-    "temperature_c": 25,
-    "dissolved_solids_mg_l": 480,
-    "ph": 7.4,
-    "source": "borehole"
-  },
-  {
-    "id": "distilled-lab",
-    "label": "Destilat laboratorium",
-    "volume_ml": 100,
+    "id": "bottled-mineral",
+    "label": "Air mineral botolan",
+    "volume_ml": 330,
     "temperature_c": 22,
-    "dissolved_solids_mg_l": 5,
+    "dissolved_solids_mg_l": 145,
     "ph": 7.0,
-    "source": "lab"
+    "source": "botol"
   }
 ]
