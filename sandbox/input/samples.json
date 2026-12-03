@@ -11,64 +11,64 @@
   {
     "id": "rain-bandung",
     "label": "Hujan Bandung",
-    "volume_ml": 500,
+    "volume_ml": 250,
     "temperature_c": 24,
-    "dissolved_solids_mg_l": 18,
-    "ph": 5.6,
-    "source": "gentong"
+    "dissolved_solids_mg_l": 42,
+    "ph": 5.8,
+    "source": "atap"
   },
   {
-    "id": "sumur-bekasi",
-    "label": "Sumur Bekasi",
-    "volume_ml": 500,
-    "temperature_c": 27,
-    "dissolved_solids_mg_l": 740,
-    "ph": 7.8,
-    "source": "bor"
+    "id": "well-bogor",
+    "label": "Sumur Bogor",
+    "volume_ml": 1000,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 780,
+    "ph": 7.6,
+    "source": "tanah"
   },
   {
-    "id": "galon-ritel",
-    "label": "Air galonan",
-    "volume_ml": 500,
-    "temperature_c": 22,
-    "dissolved_solids_mg_l": 12,
-    "ph": 6.9,
-    "source": "ritel"
-  },
-  {
-    "id": "pdam-surabaya",
-    "label": "Air ledeng Surabaya",
-    "volume_ml": 500,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 286,
-    "ph": 7.1,
-    "source": "PDAM"
-  },
-  {
-    "id": "air-kali-cikarang",
-    "label": "Kali Bekasi",
-    "volume_ml": 500,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 412,
-    "ph": 6.4,
-    "source": "hulu"
-  },
-  {
-    "id": "air-minum-kemasan",
-    "label": "Air minum dalam kemasan",
-    "volume_ml": 500,
-    "temperature_c": 21,
-    "dissolved_solids_mg_l": 8,
-    "ph": 6.8,
+    "id": "bottled-mineral",
+    "label": "Air mineral botolan",
+    "volume_ml": 330,
+    "temperature_c": 20,
+    "dissolved_solids_mg_l": 180,
+    "ph": 7.0,
     "source": "pabrik"
   },
   {
-    "id": "sumur-jakarta",
-    "label": "Sumur Jakarta",
+    "id": "tap-surabaya",
+    "label": "Air ledeng Surabaya",
     "volume_ml": 500,
-    "temperature_c": 26,
-    "dissolved_solids_mg_l": 520,
-    "ph": 7.5,
-    "source": "rumah"
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 540,
+    "ph": 7.4,
+    "source": "PDAM"
+  },
+  {
+    "id": "well-semarang",
+    "label": "Sumur Semarang",
+    "volume_ml": 800,
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 1120,
+    "ph": 7.9,
+    "source": "tanah"
+  },
+  {
+    "id": "rain-yogyakarta",
+    "label": "Hujan Yogyakarta",
+    "volume_ml": 400,
+    "temperature_c": 23,
+    "dissolved_solids_mg_l": 55,
+    "ph": 6.1,
+    "source": "atap"
+  },
+  {
+    "id": "tap-medan",
+    "label": "Air ledeng Medan",
+    "volume_ml": 600,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 460,
+    "ph": 7.3,
+    "source": "PDAM"
   }
 ]
