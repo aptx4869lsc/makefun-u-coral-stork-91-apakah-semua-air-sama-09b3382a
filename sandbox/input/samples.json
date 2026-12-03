@@ -12,18 +12,18 @@
     "id": "rain-bandung",
     "label": "Hujan Bandung",
     "volume_ml": 250,
-    "temperature_c": 22,
+    "temperature_c": 24,
     "dissolved_solids_mg_l": 18,
-    "ph": 5.6,
-    "source": "genting"
+    "ph": 5.8,
+    "source": "atap"
   },
   {
     "id": "tap-surabaya",
     "label": "Air ledeng Surabaya",
     "volume_ml": 1000,
     "temperature_c": 31,
-    "dissolved_solids_mg_l": 428,
-    "ph": 7.8,
+    "dissolved_solids_mg_l": 410,
+    "ph": 7.4,
     "source": "PDAM"
   },
   {
@@ -31,44 +31,44 @@
     "label": "Sumur Bogor",
     "volume_ml": 750,
     "temperature_c": 26,
-    "dissolved_solids_mg_l": 540,
-    "ph": 6.9,
-    "source": "tanah"
+    "dissolved_solids_mg_l": 620,
+    "ph": 7.1,
+    "source": "sumur"
   },
   {
-    "id": "rain-yogyakarta",
-    "label": "Hujan Yogyakarta",
-    "volume_ml": 400,
-    "temperature_c": 24,
-    "dissolved_solids_mg_l": 22,
-    "ph": 5.9,
-    "source": "genting"
-  },
-  {
-    "id": "tap-medan",
-    "label": "Air ledeng Medan",
-    "volume_ml": 600,
+    "id": "air-laut-bali",
+    "label": "Air laut Bali",
+    "volume_ml": 500,
     "temperature_c": 29,
-    "dissolved_solids_mg_l": 356,
-    "ph": 7.4,
+    "dissolved_solids_mg_l": 35000,
+    "ph": 8.1,
+    "source": "laut"
+  },
+  {
+    "id": "galon-depok",
+    "label": "Air galon Depok",
+    "volume_ml": 19000,
+    "temperature_c": 22,
+    "dissolved_solids_mg_l": 45,
+    "ph": 6.9,
+    "source": "galon"
+  },
+  {
+    "id": "keran-semarang",
+    "label": "Keran Semarang",
+    "volume_ml": 300,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 280,
+    "ph": 7.3,
     "source": "PDAM"
   },
   {
-    "id": "sumur-tangerang",
-    "label": "Sumur Tangerang",
-    "volume_ml": 800,
+    "id": "embung-magelang",
+    "label": "Embung Magelang",
+    "volume_ml": 400,
     "temperature_c": 27,
-    "dissolved_solids_mg_l": 610,
-    "ph": 6.7,
-    "source": "tanah"
-  },
-  {
-    "id": "rain-semarang",
-    "label": "Hujan Semarang",
-    "volume_ml": 300,
-    "temperature_c": 25,
-    "dissolved_solids_mg_l": 26,
-    "ph": 6.1,
-    "source": "genting"
+    "dissolved_solids_mg_l": 95,
+    "ph": 7.0,
+    "source": "embung"
   }
 ]
