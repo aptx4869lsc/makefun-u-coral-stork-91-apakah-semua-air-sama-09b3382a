@@ -14,39 +14,42 @@ interface Sample {
   source?: string;
 }
 
-function readSamples(dir: string): Sample[] {
-  const primary = path.join(dir, 'samples.json');
-  const fallback = path.join(dir, 'input', 'samples.json');
-  const sandbox = path.join(dir, 'sandbox', 'input', 'samples.json');
-  const candidates = [primary, fallback, sandbox];
+function readSamples(inputDir: string): Sample[] {
+  const candidates = [
+    path.join(inputDir, 'samples.json'),
+    path.join(inputDir, 'input', 'samples.json'),
+    path.join(process.cwd(), 'input', 'samples.json'),
+    path.join(process.cwd(), 'sandbox', 'input', 'samples.json'),
+  ];
   for (const file of candidates) {
     if (fs.existsSync(file)) {
       const raw = fs.readFileSync(file, 'utf8');
       const parsed = JSON.parse(raw) as Sample[] | { samples: Sample[] };
-      return Array.isArray(parsed) ? parsed : parsed.samples;
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.samples)) return parsed.samples;
+      throw new Error('samples.json must be an array or {samples:[...]}');
     }
   }
-  throw new Error('samples.json not found in ' + dir);
+  throw new Error(`samples.json not found in ${inputDir}`);
 }
 
 function classify(sample: Sample): string {
   const tds = sample.dissolved_solids_mg_l;
-  if (tds < 50) return 'very low';
-  if (tds < 300) return 'low';
-  if (tds < 600) return 'moderate';
-  if (tds < 1000) return 'high';
-  return 'very high';
+  if (tds < 100) return 'soft';
+  if (tds < 400) return 'moderate';
+  if (tds < 600) return 'hard';
+  return 'very-hard';
 }
 
 function densityEstimate(sample: Sample): number {
   const tds = sample.dissolved_solids_mg_l;
   const temp = sample.temperature_c;
-  const base = 1.0 + tds / 1_000_000;
-  const tempFactor = 1 - (temp - 4) * 0.0002;
-  return Math.round((base * tempFactor) * 1e6) / 1e6;
+  const base = 1000 + tds * 0.7;
+  const tempAdjust = (temp - 20) * 0.2;
+  return Math.round((base - tempAdjust) * 1000) / 1000;
 }
 
-function buildReport(samples: Sample[]): Record<string, unknown> {
+function buildReport(samples: Sample[]): object {
   const rows = samples.map((s) => ({
     id: s.id,
     label: s.label,
@@ -56,19 +59,17 @@ function buildReport(samples: Sample[]): Record<string, unknown> {
     ph: s.ph ?? null,
     source: s.source ?? null,
     classification: classify(s),
-    density_estimate: densityEstimate(s),
+    density_g_cm3: densityEstimate(s),
   }));
-  const byClass: Record<string, number> = {};
-  for (const s of samples) {
-    const c = classify(s);
-    byClass[c] = (byClass[c] ?? 0) + 1;
-  }
-  const totalTds = samples.reduce((acc, s) => acc + s.dissolved_solids_mg_l, 0);
+  const totalVolume = samples.reduce((sum, s) => sum + s.volume_ml, 0);
+  const avgTds = samples.length
+    ? Math.round((samples.reduce((sum, s) => sum + s.dissolved_solids_mg_l, 0) / samples.length) * 100) / 100
+    : 0;
   return {
-    generated_by: 'apakah-semua-air-sama',
+    question: 'Apakah semua air sama?',
     sample_count: samples.length,
-    classification_counts: byClass,
-    average_dissolved_solids_mg_l: Math.round((totalTds / samples.length) * 10) / 10,
+    total_volume_ml: totalVolume,
+    average_dissolved_solids_mg_l: avgTds,
     samples: rows,
   };
 }
@@ -77,9 +78,7 @@ function main(): void {
   const samples = readSamples(INPUT_DIR);
   const report = buildReport(samples);
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const outFile = path.join(OUTPUT_DIR, 'report.json');
-  fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  console.log('wrote ' + outFile + ' with ' + samples.length + ' samples');
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 }
 
 main();
