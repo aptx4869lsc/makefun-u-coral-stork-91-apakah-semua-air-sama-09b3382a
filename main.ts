@@ -71,7 +71,7 @@ function main(): void {
   }));
   const report = {
     question: 'Apakah semua air sama?',
-    answer: 'Tidak. Setiap air berbeda berdasarkan padatan terlarut, suhu, dan pH.',
+    answer: "Air keranmu rasanya berbeda bukan karena klorin, tapi karena pipa rumahmu lebih tua dari pernikahan orang tuamu.",
     sample_count: rows.length,
     samples: rows,
     summary: {
