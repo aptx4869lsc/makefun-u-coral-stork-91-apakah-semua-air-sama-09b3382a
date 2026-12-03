@@ -14,73 +14,60 @@ interface Sample {
   source?: string;
 }
 
-function loadSamples(dir: string): Sample[] {
-  const primary = path.join(dir, 'samples.json');
-  const fallback = path.join(dir, '..', 'input', 'samples.json');
-  const candidates = [primary, fallback];
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      const raw = fs.readFileSync(candidate, 'utf8');
-      const parsed = JSON.parse(raw) as Sample[] | { samples: Sample[] };
-      const samples = Array.isArray(parsed) ? parsed : parsed.samples;
-      if (Array.isArray(samples) && samples.length > 0) {
-        return samples;
-      }
-    }
+function readSamples(dir: string): Sample[] {
+  const file = path.join(dir, 'samples.json');
+  if (!fs.existsSync(file)) {
+    throw new Error('no samples.json found in input dir: ' + file);
   }
-  throw new Error('no samples.json found in input dir');
+  const raw = fs.readFileSync(file, 'utf8');
+  const parsed = JSON.parse(raw) as unknown;
+  const list = Array.isArray(parsed) ? parsed : (parsed as { samples?: Sample[] }).samples;
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new Error('samples.json must be a non-empty array');
+  }
+  return list;
 }
 
 function classify(sample: Sample): string {
-  const solids = sample.dissolved_solids_mg_l;
-  if (solids < 100) return 'soft';
-  if (solids < 400) return 'moderate';
-  return 'hard';
+  const tds = sample.dissolved_solids_mg_l;
+  if (tds < 50) return 'soft';
+  if (tds < 600) return 'moderate';
+  if (tds < 1200) return 'hard';
+  return 'very-hard';
 }
 
-function densityEstimate(sample: Sample): number {
-  const base = 1.0;
-  const solidsAdjust = sample.dissolved_solids_mg_l / 1_000_000;
-  const tempAdjust = -(sample.temperature_c - 4) * 0.0002;
-  return Math.round((base + solidsAdjust + tempAdjust) * 1_000_000) / 1_000_000;
-}
-
-function buildReport(samples: Sample[]) {
-  const rows = samples.map((sample) => ({
-    id: sample.id,
-    label: sample.label,
-    volume_ml: sample.volume_ml,
-    temperature_c: sample.temperature_c,
-    dissolved_solids_mg_l: sample.dissolved_solids_mg_l,
-    ph: sample.ph ?? null,
-    source: sample.source ?? null,
-    classification: classify(sample),
-    density_g_cm3: densityEstimate(sample),
-  }));
-  const summary = {
-    count: rows.length,
-    soft: rows.filter((r) => r.classification === 'soft').length,
-    moderate: rows.filter((r) => r.classification === 'moderate').length,
-    hard: rows.filter((r) => r.classification === 'hard').length,
-    mean_dissolved_solids_mg_l:
-      Math.round(
-        (rows.reduce((acc, r) => acc + r.dissolved_solids_mg_l, 0) /
-          (rows.length || 1)) *
-          100,
-      ) / 100,
-  };
-  return { generated_by: 'apakah-semua-air-sama', samples: rows, summary };
+function density(sample: Sample): number {
+  const tds = sample.dissolved_solids_mg_l;
+  const temp = sample.temperature_c;
+  const base = 999.842594 + 6.793952e-2 * temp - 9.095290e-3 * temp * temp
+    + 1.001685e-4 * temp * temp * temp - 1.120083e-6 * temp * temp * temp * temp
+    + 6.536332e-9 * temp * temp * temp * temp * temp;
+  const salt = tds / 1000;
+  return Math.round((base + salt * 0.7) * 1000) / 1000;
 }
 
 function main(): void {
-  const samples = loadSamples(INPUT_DIR);
-  const report = buildReport(samples);
-  if (!fs.existsSync(OUTPUT_DIR)) {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  }
-  const outPath = path.join(OUTPUT_DIR, 'report.json');
-  fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  console.log(`wrote ${outPath} with ${report.samples.length} samples`);
+  const samples = readSamples(INPUT_DIR);
+  const rows = samples.map((s) => ({
+    id: s.id,
+    label: s.label,
+    volume_ml: s.volume_ml,
+    temperature_c: s.temperature_c,
+    dissolved_solids_mg_l: s.dissolved_solids_mg_l,
+    ph: s.ph ?? null,
+    source: s.source ?? null,
+    class: classify(s),
+    density_g_cm3: density(s)
+  }));
+  rows.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const report = {
+    question: 'Apakah semua air sama?',
+    answer: 'Tidak: air berbeda menurut padatan terlarut, suhu, dan pH.',
+    sample_count: rows.length,
+    samples: rows
+  };
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
 }
 
 main();

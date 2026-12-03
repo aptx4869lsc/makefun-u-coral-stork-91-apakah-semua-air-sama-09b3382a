@@ -10,83 +10,47 @@
   },
   {
     "id": "rain-bandung",
-    "label": "Hujan Bandung",
+    "label": "Air hujan Bandung",
     "volume_ml": 250,
-    "temperature_c": 22,
-    "dissolved_solids_mg_l": 48,
-    "ph": 5.8,
-    "source": "genting atap"
+    "temperature_c": 24,
+    "dissolved_solids_mg_l": 18,
+    "ph": 5.6,
+    "source": "gentong"
   },
   {
     "id": "well-surabaya",
-    "label": "Sumur Surabaya",
+    "label": "Air sumur Surabaya",
     "volume_ml": 1000,
     "temperature_c": 31,
-    "dissolved_solids_mg_l": 740,
-    "ph": 7.9,
-    "source": "PDAM"
+    "dissolved_solids_mg_l": 940,
+    "ph": 7.8,
+    "source": "bor"
   },
   {
     "id": "bottled-mineral",
     "label": "Air mineral botolan",
     "volume_ml": 330,
     "temperature_c": 8,
-    "dissolved_solids_mg_l": 180,
+    "dissolved_solids_mg_l": 142,
     "ph": 7.1,
     "source": "pabrik"
   },
   {
-    "id": "tap-bandung",
-    "label": "Air ledeng Bandung",
-    "volume_ml": 750,
-    "temperature_c": 26,
-    "dissolved_solids_mg_l": 220,
-    "ph": 7.4,
-    "source": "PDAM"
-  },
-  {
-    "id": "rain-jakarta",
-    "label": "Hujan Jakarta",
-    "volume_ml": 400,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 35,
-    "ph": 6.1,
-    "source": "genting atap"
-  },
-  {
-    "id": "well-semarang",
-    "label": "Sumur Semarang",
-    "volume_ml": 600,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 610,
-    "ph": 7.6,
-    "source": "sumur pribadi"
-  },
-  {
-    "id": "bottled-alkaline",
-    "label": "Air alkali botolan",
-    "volume_ml": 500,
-    "temperature_c": 12,
-    "dissolved_solids_mg_l": 260,
-    "ph": 8.4,
-    "source": "pabrik"
-  },
-  {
-    "id": "tap-surabaya",
-    "label": "Air ledeng Surabaya",
+    "id": "tap-london",
+    "label": "London tap water",
     "volume_ml": 450,
-    "temperature_c": 27,
-    "dissolved_solids_mg_l": 380,
-    "ph": 7.3,
-    "source": "PDAM"
+    "temperature_c": 15,
+    "dissolved_solids_mg_l": 275,
+    "ph": 7.4,
+    "source": "Thames"
   },
   {
-    "id": "rain-semarang",
-    "label": "Hujan Semarang",
-    "volume_ml": 300,
-    "temperature_c": 24,
-    "dissolved_solids_mg_l": 52,
-    "ph": 5.9,
-    "source": "genting atap"
+    "id": "pool-bekasi",
+    "label": "Air kolam renang Bekasi",
+    "volume_ml": 2000,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 2100,
+    "ph": 7.2,
+    "source": "kaporit"
   }
 ]
