@@ -283,7 +283,7 @@ function buildReport(samples: Sample[]): Report {
     loser,
     spread_mg_l: spread,
     spread_density: spreadDensity,
-    note: 'Densitas dihitung dari padatan terlarut dan suhu; air hujan paling ringan, air sumur paling berat.'
+    note: "Air keran Jakarta bukan air, itu ujian iman — kamu minum Aqua tapi mandi keran, dan Tuhan tahu mana yang kamu percaya."
   };
 }
 
