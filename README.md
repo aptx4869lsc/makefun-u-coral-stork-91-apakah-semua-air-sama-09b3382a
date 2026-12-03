@@ -5,7 +5,7 @@ Deterministic Node.js entry that reads water sample records from `input/samples.
 Run with:
 
 ```bash
-MAKEFUN_INPUT_DIR=input node main.ts
+node main.ts
 ```
 
 No network access or third-party dependencies are used.
