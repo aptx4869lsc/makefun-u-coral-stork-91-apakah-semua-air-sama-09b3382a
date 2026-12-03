@@ -12,63 +12,63 @@
     "id": "rain-bandung",
     "label": "Hujan Bandung",
     "volume_ml": 500,
-    "temperature_c": 22,
-    "dissolved_solids_mg_l": 48,
-    "ph": 5.8,
-    "source": "genting atap"
-  },
-  {
-    "id": "sumur-surabaya",
-    "label": "Sumur Surabaya",
-    "volume_ml": 500,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 740,
-    "ph": 7.9,
-    "source": "PDAM"
-  },
-  {
-    "id": "galon-bogor",
-    "label": "Galon Bogor",
-    "volume_ml": 500,
     "temperature_c": 24,
-    "dissolved_solids_mg_l": 96,
-    "ph": 7.1,
-    "source": "pabrik galon"
+    "dissolved_solids_mg_l": 18,
+    "ph": 5.6,
+    "source": "gentong"
   },
   {
-    "id": "botol-mineral",
-    "label": "Air mineral botol",
-    "volume_ml": 500,
-    "temperature_c": 20,
-    "dissolved_solids_mg_l": 22,
-    "ph": 6.4,
-    "source": "supermarket"
-  },
-  {
-    "id": "keran-kediri",
-    "label": "Keran Kediri",
-    "volume_ml": 500,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 455,
-    "ph": 7.3,
-    "source": "PDAM"
-  },
-  {
-    "id": "embung-malang",
-    "label": "Embung Malang",
-    "volume_ml": 500,
-    "temperature_c": 26,
-    "dissolved_solids_mg_l": 180,
-    "ph": 7.0,
-    "source": "sungai kecil"
-  },
-  {
-    "id": "laut-bali",
-    "label": "Air laut Bali",
+    "id": "sumur-bekasi",
+    "label": "Sumur Bekasi",
     "volume_ml": 500,
     "temperature_c": 27,
-    "dissolved_solids_mg_l": 35000,
-    "ph": 8.1,
-    "source": "pantai Kuta"
+    "dissolved_solids_mg_l": 740,
+    "ph": 7.8,
+    "source": "bor"
+  },
+  {
+    "id": "galon-ritel",
+    "label": "Air galonan",
+    "volume_ml": 500,
+    "temperature_c": 22,
+    "dissolved_solids_mg_l": 12,
+    "ph": 6.9,
+    "source": "ritel"
+  },
+  {
+    "id": "pdam-surabaya",
+    "label": "Air ledeng Surabaya",
+    "volume_ml": 500,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 286,
+    "ph": 7.1,
+    "source": "PDAM"
+  },
+  {
+    "id": "air-kali-cikarang",
+    "label": "Kali Bekasi",
+    "volume_ml": 500,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 412,
+    "ph": 6.4,
+    "source": "hulu"
+  },
+  {
+    "id": "air-minum-kemasan",
+    "label": "Air minum dalam kemasan",
+    "volume_ml": 500,
+    "temperature_c": 21,
+    "dissolved_solids_mg_l": 8,
+    "ph": 6.8,
+    "source": "pabrik"
+  },
+  {
+    "id": "sumur-jakarta",
+    "label": "Sumur Jakarta",
+    "volume_ml": 500,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 520,
+    "ph": 7.5,
+    "source": "rumah"
   }
 ]
