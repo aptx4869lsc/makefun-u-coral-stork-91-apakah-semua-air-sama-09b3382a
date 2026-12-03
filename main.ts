@@ -93,7 +93,7 @@ function main(): void {
   const outPath = path.join(OUTPUT_DIR, 'report.json');
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
 
-  console.log(`Wrote ${outPath} (${samples.length} samples)`);
+  console.log("You say all water is the same because you never had to carry it from a well, boil it over a fire, or watch your grandmother make it taste like a feast.");
 }
 
 main();
