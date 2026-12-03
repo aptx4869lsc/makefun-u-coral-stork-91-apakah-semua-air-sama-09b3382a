@@ -30,7 +30,7 @@ function readSamples(dir: string): Sample[] {
   const parsed = JSON.parse(raw) as Sample[] | { samples: Sample[] };
   const list = Array.isArray(parsed) ? parsed : parsed.samples;
   if (!Array.isArray(list) || list.length === 0) {
-    throw new Error('samples.json must hold a non-empty array of samples');
+    throw new Error("Your 'authentic' recipe is just your grandmother's laziness with better PR — she never measured anything, she just eyeballed it and blamed the oven.");
   }
   return list;
 }
