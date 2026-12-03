@@ -10,101 +10,128 @@
   },
   {
     "id": "rain-bandung",
-    "label": "Air hujan Bandung",
+    "label": "Hujan Bandung",
     "volume_ml": 250,
     "temperature_c": 22,
-    "dissolved_solids_mg_l": 48,
-    "ph": 6.1,
+    "dissolved_solids_mg_l": 18,
+    "ph": 5.6,
     "source": "gentong"
   },
   {
-    "id": "well-bekasi",
-    "label": "Air sumur Bekasi",
+    "id": "well-surabaya",
+    "label": "Sumur Surabaya",
     "volume_ml": 1000,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 780,
+    "temperature_c": 31,
+    "dissolved_solids_mg_l": 740,
     "ph": 7.8,
-    "source": "sumur"
-  },
-  {
-    "id": "bottled-mineral",
-    "label": "Air mineral botolan",
-    "volume_ml": 330,
-    "temperature_c": 18,
-    "dissolved_solids_mg_l": 145,
-    "ph": 7.0,
-    "source": "pabrik"
-  },
-  {
-    "id": "tap-surabaya",
-    "label": "Air ledeng Surabaya",
-    "volume_ml": 600,
-    "temperature_c": 32,
-    "dissolved_solids_mg_l": 410,
-    "ph": 7.4,
     "source": "PDAM"
   },
   {
-    "id": "rain-surabaya",
-    "label": "Air hujan Surabaya",
-    "volume_ml": 200,
-    "temperature_c": 26,
-    "dissolved_solids_mg_l": 62,
-    "ph": 6.3,
-    "source": "gentong"
-  },
-  {
-    "id": "well-semarang",
-    "label": "Air sumur Semarang",
-    "volume_ml": 800,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 690,
-    "ph": 7.6,
-    "source": "sumur"
-  },
-  {
-    "id": "bottled-alkaline",
-    "label": "Air alkali botolan",
-    "volume_ml": 500,
-    "temperature_c": 20,
-    "dissolved_solids_mg_l": 260,
-    "ph": 8.2,
-    "source": "pabrik"
-  },
-  {
-    "id": "tap-medan",
-    "label": "Air ledeng Medan",
-    "volume_ml": 450,
+    "id": "tap-lombok",
+    "label": "Air ledeng Lombok",
+    "volume_ml": 400,
     "temperature_c": 27,
-    "dissolved_solids_mg_l": 355,
+    "dissolved_solids_mg_l": 210,
     "ph": 7.1,
     "source": "PDAM"
   },
   {
     "id": "rain-medan",
-    "label": "Air hujan Medan",
+    "label": "Hujan Medan",
     "volume_ml": 300,
-    "temperature_c": 24,
-    "dissolved_solids_mg_l": 55,
-    "ph": 6.0,
+    "temperature_c": 25,
+    "dissolved_solids_mg_l": 24,
+    "ph": 5.9,
     "source": "gentong"
   },
   {
-    "id": "well-depok",
-    "label": "Air sumur Depok",
+    "id": "well-palembang",
+    "label": "Sumur Palembang",
     "volume_ml": 750,
-    "temperature_c": 28,
-    "dissolved_solids_mg_l": 540,
-    "ph": 7.5,
-    "source": "sumur"
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 690,
+    "ph": 7.6,
+    "source": "PDAM"
   },
   {
-    "id": "bottled-purified",
-    "label": "Air murni botolan",
-    "volume_ml": 1500,
-    "temperature_c": 19,
+    "id": "tap-batam",
+    "label": "Air ledeng Batam",
+    "volume_ml": 350,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 265,
+    "ph": 7.3,
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-pontianak",
+    "label": "Hujan Pontianak",
+    "volume_ml": 200,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 15,
+    "ph": 5.4,
+    "source": "gentong"
+  },
+  {
+    "id": "well-banjarmasin",
+    "label": "Sumur Banjarmasin",
+    "volume_ml": 900,
+    "temperature_c": 32,
+    "dissolved_solids_mg_l": 815,
+    "ph": 7.9,
+    "source": "PDAM"
+  },
+  {
+    "id": "tap-denpasar",
+    "label": "Air ledeng Denpasar",
+    "volume_ml": 450,
+    "temperature_c": 28,
+    "dissolved_solids_mg_l": 305,
+    "ph": 7.2,
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-manado",
+    "label": "Hujan Manado",
+    "volume_ml": 275,
+    "temperature_c": 24,
+    "dissolved_solids_mg_l": 21,
+    "ph": 5.7,
+    "source": "gentong"
+  },
+  {
+    "id": "well-padang",
+    "label": "Sumur Padang",
+    "volume_ml": 850,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 655,
+    "ph": 7.5,
+    "source": "PDAM"
+  },
+  {
+    "id": "tap-banjarmasin",
+    "label": "Air ledeng Banjarmasin",
+    "volume_ml": 380,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 340,
+    "ph": 7.4,
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-jayapura",
+    "label": "Hujan Jayapura",
+    "volume_ml": 220,
+    "temperature_c": 23,
     "dissolved_solids_mg_l": 12,
-    "ph": 6.8,
-    "source": "pabrik"
+    "ph": 5.3,
+    "source": "gentong"
+  },
+  {
+    "id": "well-palu",
+    "label": "Sumur Palu",
+    "volume_ml": 950,
+    "temperature_c": 31,
+    "dissolved_solids_mg_l": 780,
+    "ph": 7.8,
+    "source": "PDAM"
   }
 ]
