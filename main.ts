@@ -14,68 +14,111 @@ interface Sample {
   source?: string;
 }
 
-function readSamples(dir: string): Sample[] {
-  const file = path.join(dir, 'samples.json');
+interface Report {
+  generated_by: string;
+  sample_count: number;
+  samples: Array<{
+    id: string;
+    label: string;
+    classification: string;
+    density_kg_m3: number;
+    volume_ml: number;
+    temperature_c: number;
+    dissolved_solids_mg_l: number;
+    ph: number | null;
+    source: string | null;
+  }>;
+  summary: {
+    fresh: number;
+    brackish: number;
+    saline: number;
+    average_density_kg_m3: number;
+  };
+}
+
+function readSamples(file: string): Sample[] {
   const raw = fs.readFileSync(file, 'utf8');
   const parsed = JSON.parse(raw);
-  const list: Sample[] = Array.isArray(parsed) ? parsed : parsed.samples;
+  const list = Array.isArray(parsed) ? parsed : parsed.samples;
   if (!Array.isArray(list)) {
-    throw new Error('samples.json must be an array or {samples:[...]}');
+    throw new Error('samples file must be an array or {samples:[...]}');
   }
-  return list.map((s) => ({
-    id: String(s.id),
-    label: String(s.label),
-    volume_ml: Number(s.volume_ml),
-    temperature_c: Number(s.temperature_c),
-    dissolved_solids_mg_l: Number(s.dissolved_solids_mg_l),
-    ...(s.ph !== undefined ? { ph: Number(s.ph) } : {}),
-    ...(s.source !== undefined ? { source: String(s.source) } : {}),
-  }));
+  return list.map((item: Sample) => {
+    const sample: Sample = {
+      id: String(item.id),
+      label: String(item.label),
+      volume_ml: Number(item.volume_ml),
+      temperature_c: Number(item.temperature_c),
+      dissolved_solids_mg_l: Number(item.dissolved_solids_mg_l),
+    };
+    if (item.ph !== undefined && item.ph !== null) {
+      sample.ph = Number(item.ph);
+    }
+    if (item.source !== undefined && item.source !== null) {
+      sample.source = String(item.source);
+    }
+    return sample;
+  });
 }
 
-function classify(s: Sample): string {
-  const tds = s.dissolved_solids_mg_l;
-  if (tds < 50) return 'very low';
-  if (tds < 300) return 'low';
-  if (tds < 600) return 'moderate';
-  if (tds < 1200) return 'high';
-  return 'very high';
+function classify(sample: Sample): string {
+  const ds = sample.dissolved_solids_mg_l;
+  if (ds < 1000) return 'fresh';
+  if (ds < 35000) return 'brackish';
+  return 'saline';
 }
 
-function density(s: Sample): number {
-  const t = s.temperature_c;
-  const tds = s.dissolved_solids_mg_l;
-  const base = 1000 * (1 - Math.max(0, t - 4) * 0.0002);
-  const salt = tds * 0.0007;
+function density(sample: Sample): number {
+  const t = sample.temperature_c;
+  const base = 1000 - 0.0065 * (t - 4);
+  const ds = sample.dissolved_solids_mg_l;
+  const salt = ds * 0.0007;
   return Math.round((base + salt) * 1000) / 1000;
 }
 
 function main(): void {
-  const samples = readSamples(INPUT_DIR);
-  const report = {
+  const file = path.join(INPUT_DIR, 'samples.json');
+  const samples = readSamples(file);
+
+  const rows = samples.map((sample) => {
+    return {
+      id: sample.id,
+      label: sample.label,
+      classification: classify(sample),
+      density_kg_m3: density(sample),
+      volume_ml: sample.volume_ml,
+      temperature_c: sample.temperature_c,
+      dissolved_solids_mg_l: sample.dissolved_solids_mg_l,
+      ph: sample.ph === undefined ? null : sample.ph,
+      source: sample.source === undefined ? null : sample.source,
+    };
+  });
+
+  const counts = { fresh: 0, brackish: 0, saline: 0 };
+  for (const row of rows) {
+    counts[row.classification] += 1;
+  }
+
+  const average =
+    rows.length === 0
+      ? 0
+      : Math.round(
+          (rows.reduce((sum, row) => sum + row.density_kg_m3, 0) / rows.length) *
+            1000,
+        ) / 1000;
+
+  const report: Report = {
     generated_by: 'apakah-semua-air-sama',
-    sample_count: samples.length,
-    samples: samples.map((s) => ({
-      id: s.id,
-      label: s.label,
-      volume_ml: s.volume_ml,
-      temperature_c: s.temperature_c,
-      dissolved_solids_mg_l: s.dissolved_solids_mg_l,
-      ph: s.ph ?? null,
-      source: s.source ?? null,
-      classification: classify(s),
-      estimated_density_g_per_ml: density(s),
-    })),
+    sample_count: rows.length,
+    samples: rows,
     summary: {
-      distinct_classes: [...new Set(samples.map(classify))].sort(),
-      mean_tds: Math.round(
-        (samples.reduce((a, s) => a + s.dissolved_solids_mg_l, 0) /
-          Math.max(1, samples.length)) *
-          100) /
-          100,
-      ),
+      fresh: counts.fresh,
+      brackish: counts.brackish,
+      saline: counts.saline,
+      average_density_kg_m3: average,
     },
   };
+
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 }

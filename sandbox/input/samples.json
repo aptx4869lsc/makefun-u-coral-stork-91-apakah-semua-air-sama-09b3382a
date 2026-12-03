@@ -13,35 +13,35 @@
     "label": "Hujan Bandung",
     "volume_ml": 250,
     "temperature_c": 24,
-    "dissolved_solids_mg_l": 18,
-    "ph": 6.1,
-    "source": "hujan"
+    "dissolved_solids_mg_l": 48,
+    "ph": 6.8,
+    "source": "atap"
   },
   {
-    "id": "well-surabaya",
-    "label": "Sumur Surabaya",
+    "id": "well-semarang",
+    "label": "Sumur Semarang",
     "volume_ml": 1000,
     "temperature_c": 30,
-    "dissolved_solids_mg_l": 740,
-    "ph": 7.8,
+    "dissolved_solids_mg_l": 820,
+    "ph": 7.0,
     "source": "sumur"
   },
   {
-    "id": "borehole-semarang",
-    "label": "Borongan Semarang",
+    "id": "estuary-surabaya",
+    "label": "Muara Surabaya",
     "volume_ml": 750,
-    "temperature_c": 27,
-    "dissolved_solids_mg_l": 1240,
-    "ph": 8.0,
-    "source": "borongan"
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 4200,
+    "ph": 7.4,
+    "source": "muara"
   },
   {
-    "id": "bottled-mineral",
-    "label": "Air mineral botolan",
-    "volume_ml": 330,
-    "temperature_c": 22,
-    "dissolved_solids_mg_l": 145,
-    "ph": 7.0,
-    "source": "botol"
+    "id": "sea-bali",
+    "label": "Laut Bali",
+    "volume_ml": 1500,
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 35000,
+    "ph": 8.1,
+    "source": "laut"
   }
 ]
