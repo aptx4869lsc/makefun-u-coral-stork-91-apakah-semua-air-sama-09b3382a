@@ -5,79 +5,98 @@ interface Sample {
   id: string;
   label: string;
   volume_ml: number;
-  temper_c: number;
+  temperature_c: number;
   dissolved_solids_mg_l: number;
   ph?: number;
   source?: string;
 }
 
-const OUTPUT_DIR = '/output';
+function readJson(file: string): unknown {
+  return JSON.parse(fs.readFileSync(file, 'utf8')) as unknown;
+}
 
-function readSamples(): Sample[] {
+function isSample(value: unknown): value is Sample {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return typeof record.id === 'string'
+    && typeof record.label === 'string'
+    && typeof record.volume_ml === 'number'
+    && typeof record.temperature_c === 'number'
+    && typeof record.dissolved_solids_mg_l === 'number';
+}
+
+function loadSamples(raw: unknown): Sample[] {
+  const list = Array.isArray(raw) ? raw : (raw as { samples?: unknown })?.samples;
+  if (!Array.isArray(list)) {
+    throw new Error('samples.json must be an array or {samples:[...]}');
+  }
+  return list.filter(isSample);
+}
+
+function classify(sample: Sample): string {
+  const solids = sample.dissolved_solids_mg_l;
+  if (solids < 50) return 'rain';
+  if (solids < 600) return 'tap';
+  return 'well';
+}
+
+function densityEstimate(sample: Sample): number {
+  const base = 1.0 + sample.dissolved_solids_mg_l / 1_000_000;
+  const tempAdjust = (20 - sample.temperature_c) * 0.0002;
+  return Math.round((base + tempAdjust) * 1e6) / 1e6;
+}
+
+function buildReport(samples: Sample[]): Record<string, unknown> {
+  const rows = samples.map((sample) => ({
+    id: sample.id,
+    label: sample.label,
+    volume_ml: sample.volume_ml,
+    temperature_c: sample.temperature_c,
+    dissolved_solids_mg_l: sample.dissolved_solids_mg_l,
+    ph: sample.ph ?? null,
+    source: sample.source ?? null,
+    class: classify(sample),
+    density_estimate_g_cm3: densityEstimate(sample),
+  }));
+  const counts: Record<string, number> = {};
+  for (const sample of samples) {
+    const classification = classify(sample);
+    counts[classification] = (counts[classification] ?? 0) + 1;
+  }
+  return {
+    generated_by: 'apakah-semua-air-sama',
+    sample_count: samples.length,
+    class_counts: counts,
+    samples: rows,
+  };
+}
+
+function findSamplesFile(): string {
   const candidates = [
+    process.env.MAKEFUN_INPUT_DIR ? path.join(process.env.MAKEFUN_INPUT_DIR, 'samples.json') : '',
     '/input/samples.json',
-    '/sandbox/input/samples.json',
     path.join(process.cwd(), 'input', 'samples.json'),
     path.join(process.cwd(), 'sandbox', 'input', 'samples.json'),
-    path.join(process.cwd(), 'samples.json'),
-  ];
-  for (const p of candidates) {
-    try {
-      if (fs.existsSync(p)) {
-        const raw = fs.readFileSync(p, 'utf8');
-        const parsed = JSON.parse(raw);
-        const list = Array.isArray(parsed) ? parsed : parsed.samples;
-        if (Array.isArray(list) && list.length > 0) return list as Sample[];
-      }
-    } catch {
-      // try next candidate
+    path.join(process.cwd(), 'sandbox', 'samples.json'),
+    '/sandbox/input/samples.json',
+    path.join(__dirname, 'input', 'samples.json'),
+    path.join(__dirname, 'sandbox', 'input', 'samples.json'),
+  ].filter(Boolean) as string[];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate;
     }
   }
   throw new Error('No samples.json found');
 }
 
-function classify(s: Sample): string {
-  const ds = s.dissolved_solids_mg_l;
-  if (ds < 50) return 'rain';
-  if (ds < 300) return 'soft tap';
-  if (ds < 600) return 'hard tap';
-  if (ds < 1000) return 'brackish';
-  return 'sea';
-}
-
-function density(s: Sample): number {
-  const base = 1000 - s.temperature_c * 0.2;
-  const salt = s.dissolved_solids_mg_l * 0.0007;
-  return Math.round((base + salt) * 1000) / 1000;
-}
-
 function main(): void {
-  const samples = readSamples();
-  const rows = samples.map((s) => ({
-    id: s.id,
-    label: s.label,
-    volume_ml: s.volume_ml,
-    temperature_c: s.temperature_c,
-    dissolved_solids_mg_l: s.dissolved_solids_mg_l,
-    ph: s.ph ?? null,
-    source: s.source ?? null,
-    class: classify(s),
-    density_kg_m3: density(s),
-  }));
-  const report = {
-    generated: 'deterministic',
-    count: rows.length,
-    samples: rows,
-    summary: {
-      rain: rows.filter((r) => r.class === 'rain').length,
-      'soft tap': rows.filter((r) => r.class === 'soft tap').length,
-      'hard tap': rows.filter((r) => r.class === 'hard tap').length,
-      brackish: rows.filter((r) => r.class === 'brackish').length,
-      sea: rows.filter((r) => r.class === 'sea').length,
-    },
-  };
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+  const samplesFile = findSamplesFile();
+  const samples = loadSamples(readJson(samplesFile));
+  const report = buildReport(samples);
+  const outDir = '/output';
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 }
 
 main();
