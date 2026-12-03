@@ -11,64 +11,64 @@
   {
     "id": "rain-bandung",
     "label": "Hujan Bandung",
-    "volume_ml": 500,
-    "temperature_c": 24,
-    "dissolved_solids_mg_l": 18,
-    "ph": 5.9,
-    "source": "gentong"
-  },
-  {
-    "id": "sumur-bekasi",
-    "label": "Sumur Bekasi",
-    "volume_ml": 500,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 540,
-    "ph": 7.4,
-    "source": "sumur"
-  },
-  {
-    "id": "galon-depok",
-    "label": "Galon Depok",
-    "volume_ml": 500,
+    "volume_ml": 250,
     "temperature_c": 22,
-    "dissolved_solids_mg_l": 8,
-    "ph": 6.8,
-    "source": "toko"
+    "dissolved_solids_mg_l": 18,
+    "ph": 5.6,
+    "source": "genting"
   },
   {
-    "id": "botol-surabaya",
-    "label": "Botol Surabaya",
-    "volume_ml": 500,
+    "id": "tap-surabaya",
+    "label": "Air ledeng Surabaya",
+    "volume_ml": 1000,
     "temperature_c": 31,
-    "dissolved_solids_mg_l": 96,
-    "ph": 7.1,
-    "source": "kulkas"
-  },
-  {
-    "id": "keran-semarang",
-    "label": "Keran Semarang",
-    "volume_ml": 500,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 410,
-    "ph": 7.3,
+    "dissolved_solids_mg_l": 428,
+    "ph": 7.8,
     "source": "PDAM"
   },
   {
-    "id": "embah-tangerang",
-    "label": "Embah Tangerang",
-    "volume_ml": 500,
-    "temperature_c": 27,
-    "dissolved_solids_mg_l": 275,
-    "ph": 7.0,
-    "source": "PDAM"
-  },
-  {
-    "id": "mangkok-bogor",
-    "label": "Mangkok Bogor",
-    "volume_ml": 500,
+    "id": "sumur-bogor",
+    "label": "Sumur Bogor",
+    "volume_ml": 750,
     "temperature_c": 26,
-    "dissolved_solids_mg_l": 145,
+    "dissolved_solids_mg_l": 540,
     "ph": 6.9,
-    "source": "warung"
+    "source": "tanah"
+  },
+  {
+    "id": "rain-yogyakarta",
+    "label": "Hujan Yogyakarta",
+    "volume_ml": 400,
+    "temperature_c": 24,
+    "dissolved_solids_mg_l": 22,
+    "ph": 5.9,
+    "source": "genting"
+  },
+  {
+    "id": "tap-medan",
+    "label": "Air ledeng Medan",
+    "volume_ml": 600,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 356,
+    "ph": 7.4,
+    "source": "PDAM"
+  },
+  {
+    "id": "sumur-tangerang",
+    "label": "Sumur Tangerang",
+    "volume_ml": 800,
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 610,
+    "ph": 6.7,
+    "source": "tanah"
+  },
+  {
+    "id": "rain-semarang",
+    "label": "Hujan Semarang",
+    "volume_ml": 300,
+    "temperature_c": 25,
+    "dissolved_solids_mg_l": 26,
+    "ph": 6.1,
+    "source": "genting"
   }
 ]
