@@ -11,64 +11,64 @@
   {
     "id": "rain-bandung",
     "label": "Hujan Bandung",
-    "volume_ml": 200,
+    "volume_ml": 500,
     "temperature_c": 24,
     "dissolved_solids_mg_l": 18,
-    "ph": 5.8,
-    "source": "rain"
+    "ph": 6.1,
+    "source": "atap rumah"
   },
   {
     "id": "well-surabaya",
     "label": "Sumur Surabaya",
-    "volume_ml": 750,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 680,
-    "ph": 7.6,
-    "source": "well"
-  },
-  {
-    "id": "desert-wadi",
-    "label": "Wadi gurun",
-    "volume_ml": 100,
-    "temperature_c": 38,
-    "dissolved_solids_mg_l": 1450,
-    "ph": 8.1,
-    "source": "wadi"
-  },
-  {
-    "id": "bog-bengkulu",
-    "label": "Lahan gambut Bengkulu",
-    "volume_ml": 300,
-    "temperature_c": 26,
-    "dissolved_solids_mg_l": 95,
-    "ph": 4.9,
-    "source": "bog"
-  },
-  {
-    "id": "tap-bandung",
-    "label": "Air ledeng Bandung",
     "volume_ml": 500,
-    "temperature_c": 22,
-    "dissolved_solids_mg_l": 210,
-    "ph": 7.0,
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 540,
+    "ph": 7.8,
     "source": "PDAM"
   },
   {
-    "id": "estuary-bali",
-    "label": "Estuari Bali",
-    "volume_ml": 400,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 820,
-    "ph": 7.9,
-    "source": "estuary"
+    "id": "bottled-mineral",
+    "label": "Air mineral kemasan",
+    "volume_ml": 500,
+    "temperature_c": 20,
+    "dissolved_solids_mg_l": 120,
+    "ph": 7.0,
+    "source": "lembaga lab"
   },
   {
-    "id": "glacier-bromo",
-    "label": "Airsalju Bromo",
-    "volume_ml": 150,
-    "temperature_c": 12,
-    "dissolved_solids_mg_l": 42,
-    "ph": 6.4,
-    "source": "glacier"
+    "id": "tap-semarang",
+    "label": "Air ledeng Semarang",
+    "volume_ml": 500,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 410,
+    "ph": 7.4,
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-yogyakarta",
+    "label": "Hujan Yogyakarta",
+    "volume_ml": 500,
+    "temperature_c": 25,
+    "dissolved_solids_mg_l": 22,
+    "ph": 6.3,
+    "source": "atap sekolah"
+  },
+  {
+    "id": "well-malang",
+    "label": "Sumur Malang",
+    "volume_ml": 500,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 680,
+    "ph": 8.0,
+    "source": "rumah tangga"
+  },
+  {
+    "id": "tap-medan",
+    "label": "Air ledeng Medan",
+    "volume_ml": 500,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 350,
+    "ph": 7.3,
+    "source": "PDAM"
   }
 ]
