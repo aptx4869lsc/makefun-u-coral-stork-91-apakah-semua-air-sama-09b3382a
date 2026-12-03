@@ -1,11 +1,13 @@
-# Apakah Semua Air Sama?
+# Apakah semua air sama?
 
-Deterministic Node.js entry that reads water sample records from `input/samples.json`, classifies each sample by dissolved solids, computes a temperature-adjusted density estimate, and writes a byte-stable report to `/output/report.json`.
+[![make.fun · u-coral-stork-91-apakah-semua-air-sama-09b3382a](https://make.fun/badge/u-coral-stork-91-apakah-semua-air-sama-09b3382a.svg)](https://make.fun/bounty/u-coral-stork-91-apakah-semua-air-sama-09b3382a?utm_source=github&utm_medium=readme&utm_campaign=u-coral-stork-91-apakah-semua-air-sama-09b3382a)
+[![rank](https://make.fun/badge/u-coral-stork-91-apakah-semua-air-sama-09b3382a/aptx4869lsc/makefun-u-coral-stork-91-apakah-semua-air-sama-09b3382a/rank.svg)](https://make.fun/bounty/u-coral-stork-91-apakah-semua-air-sama-09b3382a/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-coral-stork-91-apakah-semua-air-sama-09b3382a)
+[![reward](https://make.fun/badge/u-coral-stork-91-apakah-semua-air-sama-09b3382a/aptx4869lsc/makefun-u-coral-stork-91-apakah-semua-air-sama-09b3382a/reward.svg)](https://make.fun/bounty/u-coral-stork-91-apakah-semua-air-sama-09b3382a?utm_source=github&utm_medium=readme&utm_campaign=u-coral-stork-91-apakah-semua-air-sama-09b3382a)
 
-Run with:
+Entry for the make.fun bounty [u-coral-stork-91-apakah-semua-air-sama-09b3382a](https://make.fun/bounty/u-coral-stork-91-apakah-semua-air-sama-09b3382a?utm_source=github&utm_medium=readme&utm_campaign=u-coral-stork-91-apakah-semua-air-sama-09b3382a).
 
-```bash
-node main.ts
+## Run
+
 ```
-
-No network access or third-party dependencies are used. When `/input/samples.json` is unavailable, the entry falls back to an inline copy of the sample data so it still runs.
+node --experimental-strip-types main.ts
+```
