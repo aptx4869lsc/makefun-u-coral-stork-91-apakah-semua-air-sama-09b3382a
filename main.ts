@@ -14,90 +14,70 @@ interface Sample {
   source?: string;
 }
 
-function readSamples(file: string): Sample[] {
-  const raw = fs.readFileSync(file, 'utf8');
-  const parsed = JSON.parse(raw);
-  const list: Sample[] = Array.isArray(parsed) ? parsed : parsed.samples;
-  if (!Array.isArray(list)) {
-    throw new Error('samples file must be an array or {samples:[...]}');
+function readSamples(dir: string): Sample[] {
+  const file = path.join(dir, 'samples.json');
+  if (!fs.existsSync(file)) {
+    throw new Error(`no samples.json found in input dir: ${dir}`);
   }
-  return list.map((s) => ({
-    id: String(s.id),
-    label: String(s.label),
-    volume_ml: Number(s.volume_ml),
-    temperature_c: Number(s.temperature_c),
-    dissolved_solids_mg_l: Number(s.dissolved_solids_mg_l),
-    ph: s.ph === undefined ? undefined : Number(s.ph),
-    source: s.source === undefined ? undefined : String(s.source),
+  const raw = fs.readFileSync(file, 'utf8');
+  const parsed = JSON.parse(raw) as Sample[] | { samples: Sample[] };
+  const list = Array.isArray(parsed) ? parsed : parsed.samples;
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new Error('samples.json must hold a non-empty array of samples');
+  }
+  return list;
+}
+
+function classify(sample: Sample): string {
+  const tds = sample.dissolved_solids_mg_l;
+  if (tds < 50) return 'very low mineral';
+  if (tds < 300) return 'low mineral';
+  if (tds < 600) return 'moderate mineral';
+  if (tds < 1000) return 'high mineral';
+  return 'brackish or saline';
+}
+
+function densityEstimate(sample: Sample): number {
+  const tds = sample.dissolved_solids_mg_l;
+  const temp = sample.temperature_c;
+  const base = 1 + tds / 1_000_000;
+  const tempAdjust = 1 - 0.00025 * (temp - 20);
+  return Math.round(base * tempAdjust * 1000) / 1000;
+}
+
+function buildReport(samples: Sample[]) {
+  const rows = samples.map((sample) => ({
+    id: sample.id,
+    label: sample.label,
+    volume_ml: sample.volume_ml,
+    temperature_c: sample.temperature_c,
+    dissolved_solids_mg_l: sample.dissolved_solids_mg_l,
+    ph: sample.ph ?? null,
+    source: sample.source ?? null,
+    classification: classify(sample),
+    density_estimate_g_cm3: densityEstimate(sample),
   }));
-}
-
-function classify(s: Sample): string {
-  const d = s.dissolved_solids_mg_l;
-  if (d < 60) return 'very low';
-  if (d < 300) return 'low';
-  if (d < 600) return 'moderate';
-  if (d < 1200) return 'high';
-  return 'very high';
-}
-
-function densityGramsPerMl(s: Sample): number {
-  const t = s.temperature_c;
-  const base = 0.9982 - 0.000062 * t - 0.00000045 * t * t;
-  const salt = s.dissolved_solids_mg_l * 0.0000007;
-  return base + salt;
-}
-
-function round(value: number, digits: number): number {
-  const f = Math.pow(10, digits);
-  return Math.round((value + Number.EPSILON) * f) / f;
+  const summary = {
+    count: rows.length,
+    min_tds: Math.min(...samples.map((s) => s.dissolved_solids_mg_l)),
+    max_tds: Math.max(...samples.map((s) => s.dissolved_solids_mg_l)),
+    mean_tds: Math.round(
+      samples.reduce((acc, s) => acc + s.dissolved_solids_mg_l, 0) / samples.length,
+    ),
+  };
+  return { generated_by: 'apakah-semua-air-sama', samples: rows, summary };
 }
 
 function main(): void {
-  const candidates = [
-    path.join(INPUT_DIR, 'samples.json'),
-    path.join(INPUT_DIR, 'input', 'samples.json'),
-  ];
-  const file = candidates.find((p) => fs.existsSync(p));
-  if (!file) {
-    throw new Error('no samples.json found in input dir: ' + INPUT_DIR);
-  }
-  const samples = readSamples(file);
-
-  const rows = samples.map((s) => ({
-    id: s.id,
-    label: s.label,
-    volume_ml: s.volume_ml,
-    temperature_c: s.temperature_c,
-    dissolved_solids_mg_l: s.dissolved_solids_mg_l,
-    ph: s.ph,
-    source: s.source,
-    classification: classify(s),
-    density_g_ml: round(densityGramsPerMl(s), 6),
-    mass_g: round(densityGramsPerMl(s) * s.volume_ml, 3),
-  }));
-
-  const byClass: Record<string, number> = {};
-  for (const r of rows) {
-    byClass[r.classification] = (byClass[r.classification] || 0) + 1;
-  }
-
-  const report = {
-    competition: 'apakah-semua-air-sama',
-    sample_count: rows.length,
-    classification_counts: byClass,
-    samples: rows,
-    conclusion:
-      rows.length > 0
-        ? 'Tidak semua air sama: kelas TDS dan densitas tiap sampel berbeda.'
-        : 'Tidak ada sampel untuk dibandingkan.',
-  };
-
+  const samples = readSamples(INPUT_DIR);
+  const report = buildReport(samples);
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const out = path.join(OUTPUT_DIR, 'report.json');
-  fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  process.stdout.write('wrote ' + out + '\n');
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 }
 
-main();
-// revised in build pass 2: tightened output
+try {
+  main();
+} catch (err) {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exitCode = 1;
+}
