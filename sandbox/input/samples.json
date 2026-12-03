@@ -14,61 +14,61 @@
     "volume_ml": 500,
     "temperature_c": 24,
     "dissolved_solids_mg_l": 18,
-    "ph": 6.1,
-    "source": "atap rumah"
+    "ph": 5.8,
+    "source": "penampung atap"
   },
   {
     "id": "well-surabaya",
     "label": "Sumur Surabaya",
     "volume_ml": 500,
-    "temperature_c": 27,
+    "temperature_c": 30,
     "dissolved_solids_mg_l": 540,
-    "ph": 7.8,
+    "ph": 7.6,
     "source": "PDAM"
   },
   {
     "id": "bottled-mineral",
-    "label": "Air mineral kemasan",
+    "label": "Air mineral botolan",
     "volume_ml": 500,
-    "temperature_c": 20,
-    "dissolved_solids_mg_l": 120,
+    "temperature_c": 22,
+    "dissolved_solids_mg_l": 140,
     "ph": 7.0,
-    "source": "lembaga lab"
+    "source": "pabrik"
   },
   {
-    "id": "tap-semarang",
-    "label": "Air ledeng Semarang",
+    "id": "tap-bandung",
+    "label": "Air ledeng Bandung",
     "volume_ml": 500,
-    "temperature_c": 29,
-    "dissolved_solids_mg_l": 410,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 210,
     "ph": 7.4,
     "source": "PDAM"
   },
   {
-    "id": "rain-yogyakarta",
-    "label": "Hujan Yogyakarta",
+    "id": "rain-jakarta",
+    "label": "Hujan Jakarta",
     "volume_ml": 500,
-    "temperature_c": 25,
-    "dissolved_solids_mg_l": 22,
-    "ph": 6.3,
-    "source": "atap sekolah"
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 12,
+    "ph": 5.6,
+    "source": "penampung atap"
   },
   {
-    "id": "well-malang",
-    "label": "Sumur Malang",
+    "id": "well-semarang",
+    "label": "Sumur Semarang",
     "volume_ml": 500,
-    "temperature_c": 26,
+    "temperature_c": 29,
     "dissolved_solids_mg_l": 680,
-    "ph": 8.0,
-    "source": "rumah tangga"
+    "ph": 7.8,
+    "source": "rumah"
   },
   {
-    "id": "tap-medan",
-    "label": "Air ledeng Medan",
+    "id": "bottled-pam",
+    "label": "Air pam botolan",
     "volume_ml": 500,
-    "temperature_c": 30,
-    "dissolved_solids_mg_l": 350,
-    "ph": 7.3,
-    "source": "PDAM"
+    "temperature_c": 23,
+    "dissolved_solids_mg_l": 95,
+    "ph": 6.9,
+    "source": "pabrik"
   }
 ]
