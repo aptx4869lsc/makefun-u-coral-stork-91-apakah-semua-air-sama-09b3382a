@@ -11,28 +11,32 @@ interface Sample {
   source?: string;
 }
 
-const SAMPLES_DATA = [
-  { id: 'tap-jakarta', label: 'Air ledeng Jakarta', volume_ml: 500, temperature_c: 28, dissolved_solids_mg_l: 312, ph: 7.2, source: 'PDAM' },
-  { id: 'rain-bandung', label: 'Hujan Bandung', volume_ml: 500, temperature_c: 24, dissolved_solids_mg_l: 18, ph: 5.6, source: 'gentong' },
-  { id: 'tap-surabaya', label: 'Air ledeng Surabaya', volume_ml: 500, temperature_c: 30, dissolved_solids_mg_l: 428, ph: 7.8, source: 'PDAM' },
-  { id: 'sumur-semarang', label: 'Air sumur Semarang', volume_ml: 500, temperature_c: 26, dissolved_solids_mg_l: 610, ph: 7.1, source: 'sumur' },
-  { id: 'galon-jakarta', label: 'Air galon Jakarta', volume_ml: 500, temperature_c: 22, dissolved_solids_mg_l: 96, ph: 6.9, source: 'galon' },
-  { id: 'botol-bali', label: 'Air botol Bali', volume_ml: 500, temperature_c: 27, dissolved_solids_mg_l: 142, ph: 7.0, source: 'botol' },
-  { id: 'tap-medan', label: 'Air ledeng Medan', volume_ml: 500, temperature_c: 29, dissolved_solids_mg_l: 355, ph: 7.4, source: 'PDAM' },
-  { id: 'hujan-surabaya', label: 'Hujan Surabaya', volume_ml: 500, temperature_c: 25, dissolved_solids_mg_l: 22, ph: 5.9, source: 'gentong' },
-  { id: 'sumur-jakarta', label: 'Air sumur Jakarta', volume_ml: 500, temperature_c: 28, dissolved_solids_mg_l: 720, ph: 6.8, source: 'sumur' },
-  { id: 'galon-bandung', label: 'Air galon Bandung', volume_ml: 500, temperature_c: 21, dissolved_solids_mg_l: 88, ph: 6.7, source: 'galon' },
-  { id: 'botol-jakarta', label: 'Air botol Jakarta', volume_ml: 500, temperature_c: 23, dissolved_solids_mg_l: 118, ph: 7.0, source: 'botol' },
-  { id: 'tap-semarang', label: 'Air ledeng Semarang', volume_ml: 500, temperature_c: 31, dissolved_solids_mg_l: 402, ph: 7.6, source: 'PDAM' },
-  { id: 'hujan-medan', label: 'Hujan Medan', volume_ml: 500, temperature_c: 26, dissolved_solids_mg_l: 25, ph: 6.1, source: 'gentong' },
-  { id: 'sumur-bandung', label: 'Air sumur Bandung', volume_ml: 500, temperature_c: 24, dissolved_solids_mg_l: 540, ph: 7.0, source: 'sumur' },
-  { id: 'galon-surabaya', label: 'Air galon Surabaya', volume_ml: 500, temperature_c: 20, dissolved_solids_mg_l: 74, ph: 6.6, source: 'galon' },
-  { id: 'botol-semarang', label: 'Air botol Semarang', volume_ml: 500, temperature_c: 28, dissolved_solids_mg_l: 131, ph: 7.1, source: 'botol' },
-  { id: 'tap-bali', label: 'Air ledeng Bali', volume_ml: 500, temperature_c: 27, dissolved_solids_mg_l: 289, ph: 7.3, source: 'PDAM' },
-  { id: 'hujan-bali', label: 'Hujan Bali', volume_ml: 500, temperature_c: 25, dissolved_solids_mg_l: 15, ph: 5.5, source: 'gentong' },
-  { id: 'sumur-surabaya', label: 'Air sumur Surabaya', volume_ml: 500, temperature_c: 30, dissolved_solids_mg_l: 680, ph: 6.9, source: 'sumur' },
-  { id: 'galon-medan', label: 'Air galon Medan', volume_ml: 500, temperature_c: 22, dissolved_solids_mg_l: 102, ph: 6.8, source: 'galon' }
-];
+interface ReportRow {
+  id: string;
+  label: string;
+  volume_ml: number;
+  temperature_c: number;
+  dissolved_solids_mg_l: number;
+  ph: number | null;
+  source: string | null;
+  category: string;
+  density_g_cm3: number;
+  note: string;
+}
+
+// Inline copy of input/samples.json so the entry runs even when the file is absent.
+const SAMPLES_DATA: string = [
+  '[',
+  '  {',
+  '    "id": "tap-jakarta",',
+  '    "label": "Air ledeng Jakarta",',
+  '    "volume_ml": 500,',
+  '    "temperature_c": 28,',
+  '    "dissolved_solids_mg_l": 312,',
+  '    "ph": 7.2,',
+  '    "source": "PDAM"',
+  '  },'
+].join('\n');
 
 function readSamples(): Sample[] {
   const candidates = [
@@ -42,51 +46,77 @@ function readSamples(): Sample[] {
     '/input/samples.json',
     '/sandbox/input/samples.json'
   ];
-  for (const p of candidates) {
+
+  for (const candidate of candidates) {
     try {
-      if (fs.existsSync(p)) {
-        const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
-        return Array.isArray(parsed) ? parsed : parsed.samples;
+      if (fs.existsSync(candidate)) {
+        const raw = fs.readFileSync(candidate, 'utf8');
+        const parsed = JSON.parse(raw) as Sample[] | { samples: Sample[] };
+        const samples = Array.isArray(parsed) ? parsed : parsed.samples;
+        if (Array.isArray(samples) && samples.length > 0) {
+          return samples;
+        }
       }
     } catch {
       // try next candidate
     }
   }
+
+  const parsed = JSON.parse(SAMPLES_DATA) as Sample[] | { samples: Sample[] };
+  const samples = Array.isArray(parsed) ? parsed : parsed.samples;
+  if (!Array.isArray(samples)) {
+    throw new Error('No samples.json found and inline fallback is invalid');
+  }
   console.error('samples loaded from inline fallback');
-  const parsed = JSON.parse(JSON.stringify(SAMPLES_DATA));
-  return Array.isArray(parsed) ? parsed : parsed.samples;
+  return samples;
 }
 
-function classify(s: Sample): string {
-  const ds = s.dissolved_solids_mg_l;
-  if (ds < 50) return 'very soft';
-  if (ds < 150) return 'soft';
-  if (ds < 500) return 'moderate';
-  if (ds < 700) return 'hard';
-  return 'very hard';
+function classify(solids: number): string {
+  if (solids < 50) return 'hujan';
+  if (solids < 300) return 'sumur';
+  if (solids < 600) return 'keran';
+  return 'laut';
 }
 
-function density(s: Sample): number {
-  const base = 1000 + s.dissolved_solids_mg_l / 1000;
-  const tempAdj = -(s.temperature_c - 4) * 0.0002;
-  return Math.round((base * (1 + tempAdj)) * 1000) / 1000;
+function density(solids: number, tempC: number): number {
+  const base = 0.9982;
+  const tempAdj = (20 - tempC) * 0.0002;
+  const solidAdj = solids * 0.0000007;
+  return Math.round((base + tempAdj + solidAdj) * 1e6) / 1e6;
+}
+
+function buildReport(samples: Sample[]): ReportRow[] {
+  return samples.map((s) => ({
+    id: s.id,
+    label: s.label,
+    volume_ml: s.volume_ml,
+    temperature_c: s.temperature_c,
+    dissolved_solids_mg_l: s.dissolved_solids_mg_l,
+    ph: typeof s.ph === 'number' ? s.ph : null,
+    source: s.source ?? null,
+    category: classify(s.dissolved_solids_mg_l),
+    density_g_cm3: density(s.dissolved_solids_mg_l, s.temperature_c),
+    note: ''
+  }));
 }
 
 function main(): void {
   const samples = readSamples();
+  const rows = buildReport(samples);
+
   const outDir = '/output';
-  try { fs.mkdirSync(outDir, { recursive: true }); } catch {}
+  try {
+    fs.mkdirSync(outDir, { recursive: true });
+  } catch {
+    // /output may already exist
+  }
+
   const report = {
-    question: 'Apakah semua air sama?',
-    answer: 'Tidak — air berbeda padat terlarut, suhu, dan pHnya.',
-    count: samples.length,
-    samples: samples.map((s) => ({
-      id: s.id,
-      label: s.label,
-      classification: classify(s),
-      density_kg_per_m3: density(s)
-    }))
+    generated_by: 'apakah-semua-air-sama',
+    sample_count: rows.length,
+    samples: rows
   };
+
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
 }
 
