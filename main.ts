@@ -77,7 +77,7 @@ function main(): void {
       density_kg_per_m3: Math.round(densityEstimate(s) * 1000) / 1000,
     })),
     verdict:
-      'Tidak semua air sama: TDS menentukan kelas, suhu memengaruhi densitas, dan pH membedakan sumber.',
+      "Air rebusan daging sapi nenek itu emas; air keran apartemenmu cuma air, dan kamu tahu perbedaannya dari rasa bersalah.",
   };
 
   if (!fs.existsSync(OUTPUT_DIR)) {
