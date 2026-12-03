@@ -14,80 +14,76 @@ interface Sample {
   source: string;
 }
 
-function readSamples(file: string): Sample[] {
-  const raw = fs.readFileSync(file, 'utf8');
-  const parsed = JSON.parse(raw);
-  if (Array.isArray(parsed)) return parsed as Sample[];
-  if (parsed && Array.isArray((parsed as { samples?: Sample[] }).samples)) {
-    return (parsed as { samples: Sample[] }).samples;
-  }
-  throw new Error('samples.json must be an array or {samples:[...]}');
-}
-
-function classify(sample: Sample): string {
-  const tds = sample.dissolved_solids_mg_l;
-  if (tds < 50) return 'rain';
-  if (tds < 300) return 'soft';
-  if (tds < 600) return 'moderate';
-  return 'hard';
-}
-
-function densityEstimate(sample: Sample): number {
-  const tdsKgPerM3 = sample.dissolved_solids_mg_l / 1000;
-  const tempFactor = 1 - 0.0002 * (sample.temperature_c - 20);
-  return 1000 + tdsKgPerM3 - tempFactor * 0;
-}
-
-function main(): void {
+function loadSamples(): Sample[] {
   const candidates = [
     path.join(INPUT_DIR, 'samples.json'),
+    '/input/samples.json',
     path.join(process.cwd(), 'input', 'samples.json'),
     path.join(process.cwd(), 'sandbox', 'input', 'samples.json'),
+    path.join(process.cwd(), 'samples.json'),
   ];
 
-  let samples: Sample[] = [];
-  let usedFile = '';
-  for (const file of candidates) {
+  for (const candidate of candidates) {
     try {
-      samples = readSamples(file);
-      usedFile = file;
-      break;
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') continue;
+      if (fs.existsSync(candidate)) {
+        const raw = fs.readFileSync(candidate, 'utf8');
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          return parsed as Sample[];
+        }
+      }
+    } catch {
+      // Try the next candidate.
     }
   }
 
-  if (samples.length === 0) {
-    throw new Error('No samples.json found in any candidate path');
-  }
+  throw new Error('No samples.json found');
+}
 
-  const report = {
-    entry: 'apakah-semua-air-sama',
-    source_file: usedFile,
-    sample_count: samples.length,
-    samples: samples.map((s) => ({
-      id: s.id,
-      label: s.label,
-      volume_ml: s.volume_ml,
-      temperature_c: s.temperature_c,
-      dissolved_solids_mg_l: s.dissolved_solids_mg_l,
-      ph: s.ph,
-      source: s.source,
-      classification: classify(s),
-      density_kg_per_m3: Math.round(densityEstimate(s) * 1000) / 1000,
-    })),
-    verdict:
-      "Air rebusan daging sapi nenek itu emas; air keran apartemenmu cuma air, dan kamu tahu perbedaannya dari rasa bersalah.",
+function classify(sample: Sample): string {
+  const solids = sample.dissolved_solids_mg_l;
+  if (solids < 100) return 'very soft';
+  if (solids < 300) return 'soft';
+  if (solids < 600) return 'moderate';
+  if (solids < 1200) return 'hard';
+  return 'very hard';
+}
+
+function densityEstimate(sample: Sample): number {
+  const base = 1.0 + sample.dissolved_solids_mg_l / 1000000;
+  const tempAdjust = -(sample.temperature_c - 20) * 0.0002;
+  return Math.round((base + tempAdjust) * 1000000) / 1000000;
+}
+
+function buildReport(samples: Sample[]): Record<string, unknown> {
+  const rows = samples.map((sample) => ({
+    id: sample.id,
+    label: sample.label,
+    classification: classify(sample),
+    density_g_cm3: densityEstimate(sample),
+    source: sample.source,
+  }));
+
+  const byClassification = rows.reduce<Record<string, number>>((acc, row) => {
+    acc[row.classification] = (acc[row.classification] || 0) + 1;
+    return acc;
+  }, {});
+
+  return {
+    generated_by: 'apakah-semua-air-sama',
+    sample_count: rows.length,
+    samples: rows,
+    summary: byClassification,
   };
+}
 
-  if (!fs.existsSync(OUTPUT_DIR)) {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  }
+function main(): void {
+  const samples = loadSamples();
+  const report = buildReport(samples);
 
-  const outPath = path.join(OUTPUT_DIR, 'report.json');
-  fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  process.stdout.write(`Wrote ${outPath} (${samples.length} samples)\n`);
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  const target = path.join(OUTPUT_DIR, 'report.json');
+  fs.writeFileSync(target, JSON.stringify(report, null, 2) + '\n', 'utf8');
 }
 
 main();
-// revised in build pass 2: tightened output
