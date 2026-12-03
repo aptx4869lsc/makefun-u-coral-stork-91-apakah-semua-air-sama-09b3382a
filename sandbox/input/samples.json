@@ -10,47 +10,128 @@
   },
   {
     "id": "rain-bandung",
-    "label": "Air hujan Bandung",
-    "volume_ml": 250,
-    "temperature_c": 24,
+    "label": "Hujan Bandung",
+    "volume_ml": 500,
+    "temperature_c": 22,
     "dissolved_solids_mg_l": 18,
-    "ph": 5.6,
-    "source": "gentong"
+    "ph": 5.8,
+    "source": "genteng"
   },
   {
-    "id": "well-surabaya",
-    "label": "Air sumur Surabaya",
-    "volume_ml": 1000,
-    "temperature_c": 31,
-    "dissolved_solids_mg_l": 940,
-    "ph": 7.8,
-    "source": "bor"
+    "id": "well-cianjur",
+    "label": "Sumur Cianjur",
+    "volume_ml": 500,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 740,
+    "ph": 7.9,
+    "source": "tanah"
   },
   {
-    "id": "bottled-mineral",
-    "label": "Air mineral botolan",
-    "volume_ml": 330,
-    "temperature_c": 8,
-    "dissolved_solids_mg_l": 142,
-    "ph": 7.1,
-    "source": "pabrik"
-  },
-  {
-    "id": "tap-london",
-    "label": "London tap water",
-    "volume_ml": 450,
-    "temperature_c": 15,
-    "dissolved_solids_mg_l": 275,
+    "id": "tap-surabaya",
+    "label": "Air ledeng Surabaya",
+    "volume_ml": 500,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 420,
     "ph": 7.4,
-    "source": "Thames"
+    "source": "PDAM"
   },
   {
-    "id": "pool-bekasi",
-    "label": "Air kolam renang Bekasi",
-    "volume_ml": 2000,
+    "id": "rain-yogyakarta",
+    "label": "Hujan Yogyakarta",
+    "volume_ml": 500,
+    "temperature_c": 24,
+    "dissolved_solids_mg_l": 22,
+    "ph": 6.1,
+    "source": "genteng"
+  },
+  {
+    "id": "well-magelang",
+    "label": "Sumur Magelang",
+    "volume_ml": 500,
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 610,
+    "ph": 7.6,
+    "source": "tanah"
+  },
+  {
+    "id": "tap-semarang",
+    "label": "Air ledeng Semarang",
+    "volume_ml": 500,
     "temperature_c": 29,
-    "dissolved_solids_mg_l": 2100,
+    "dissolved_solids_mg_l": 380,
+    "ph": 7.3,
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-malang",
+    "label": "Hujan Malang",
+    "volume_ml": 500,
+    "temperature_c": 19,
+    "dissolved_solids_mg_l": 15,
+    "ph": 5.5,
+    "source": "genteng"
+  },
+  {
+    "id": "well-tulungagung",
+    "label": "Sumur Tulungagung",
+    "volume_ml": 500,
+    "temperature_c": 28,
+    "dissolved_solids_mg_l": 880,
+    "ph": 8.1,
+    "source": "tanah"
+  },
+  {
+    "id": "tap-bogor",
+    "label": "Air ledeng Bogor",
+    "volume_ml": 500,
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 290,
+    "ph": 7.1,
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-bekasi",
+    "label": "Hujan Bekasi",
+    "volume_ml": 500,
+    "temperature_c": 31,
+    "dissolved_solids_mg_l": 26,
+    "ph": 6.4,
+    "source": "genteng"
+  },
+  {
+    "id": "well-bojonegoro",
+    "label": "Sumur Bojonegoro",
+    "volume_ml": 500,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 960,
+    "ph": 8.3,
+    "source": "tanah"
+  },
+  {
+    "id": "tap-denpasar",
+    "label": "Air ledeng Denpasar",
+    "volume_ml": 500,
+    "temperature_c": 27,
+    "dissolved_solids_mg_l": 340,
     "ph": 7.2,
-    "source": "kaporit"
+    "source": "PDAM"
+  },
+  {
+    "id": "rain-mataram",
+    "label": "Hujan Mataram",
+    "volume_ml": 500,
+    "temperature_c": 25,
+    "dissolved_solids_mg_l": 20,
+    "ph": 6.0,
+    "source": "genteng"
+  },
+  {
+    "id": "well-lombok",
+    "label": "Sumur Lombok",
+    "volume_ml": 500,
+    "temperature_c": 28,
+    "dissolved_solids_mg_l": 1020,
+    "ph": 8.4,
+    "source": "tanah"
   }
 ]
