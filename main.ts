@@ -62,7 +62,7 @@ function main(): void {
   rows.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const report = {
     question: 'Apakah semua air sama?',
-    answer: 'Tidak: air berbeda menurut padatan terlarut, suhu, dan pH.',
+    answer: "Air keran yang kau bilang 'berbau' itu sebenarnya air yang lebih jujur daripada air botolan yang kau beli dengan harga apartemen.",
     sample_count: rows.length,
     samples: rows
   };
