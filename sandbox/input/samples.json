@@ -13,53 +13,62 @@
     "label": "Hujan Bandung",
     "volume_ml": 250,
     "temperature_c": 24,
-    "dissolved_solids_mg_l": 48,
-    "ph": 6.8,
-    "source": "hujan"
+    "dissolved_solids_mg_l": 18,
+    "ph": 6.1,
+    "source": "atap rumah"
   },
   {
     "id": "well-surabaya",
-    "label": "Sumur Surabaya",
+    "label": "Air sumur Surabaya",
     "volume_ml": 1000,
     "temperature_c": 30,
-    "dissolved_solids_mg_l": 820,
-    "ph": 7.6,
-    "source": "PDAM"
+    "dissolved_solids_mg_l": 740,
+    "ph": 7.8,
+    "source": "sumur dangkal"
   },
   {
     "id": "sea-bali",
     "label": "Air laut Bali",
-    "volume_ml": 750,
+    "volume_ml": 400,
     "temperature_c": 27,
     "dissolved_solids_mg_l": 35000,
     "ph": 8.1,
-    "source": "laut"
+    "source": "pantai"
   },
   {
-    "id": "mineral-bogor",
-    "label": "Air mineral Bogor",
-    "volume_ml": 330,
+    "id": "distilled-lab",
+    "label": "Air suling laboratorium",
+    "volume_ml": 750,
     "temperature_c": 22,
-    "dissolved_solids_mg_l": 210,
-    "ph": 7.0,
-    "source": "galon"
+    "dissolved_solids_mg_l": 4,
+    "ph": 6.9,
+    "source": "lab"
   },
   {
-    "id": "tap-semarang",
-    "label": "Air ledeng Semarang",
+    "id": "river-bogor",
+    "label": "Sungai Bogor",
     "volume_ml": 600,
-    "temperature_c": 31,
-    "dissolved_solids_mg_l": 540,
-    "ph": 7.4,
-    "source": "PDAM"
+    "temperature_c": 26,
+    "dissolved_solids_mg_l": 142,
+    "ph": 7.0,
+    "source": "hulu sungai"
   },
   {
-    "id": "salt-lake",
-    "label": "Danau garam",
-    "volume_ml": 400,
-    "temperature_c": 33,
-    "dissolved_solids_mg_l": 12000,
-    "ph": 8.4,
-    "source": "danau"
+    "id": "borehole-semarang",
+    "label": "Air dalam Semarang",
+    "volume_ml": 800,
+    "temperature_c": 29,
+    "dissolved_solids_mg_l": 1150,
+    "ph": 7.4,
+    "source": "borehole"
+  },
+  {
+    "id": "tap-surabaya",
+    "label": "Air ledeng Surabaya",
+    "volume_ml": 450,
+    "temperature_c": 31,
+    "dissolved_solids_mg_l": 268,
+    "ph": 7.3,
+    "source": "PDAM"
   }
 ]

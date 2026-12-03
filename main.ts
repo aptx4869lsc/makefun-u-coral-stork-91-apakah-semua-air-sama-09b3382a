@@ -14,93 +14,89 @@ interface Sample {
   source?: string;
 }
 
-interface SampleFile {
-  samples?: Sample[];
-}
-
-interface Result {
-  id: string;
-  label: string;
-  volume_ml: number;
-  temperature_c: number;
-  dissolved_solids_mg_l: number;
-  ph: number | null;
-  source: string | null;
-  category: string;
-  density_kg_m3: number;
-  is_potable: boolean;
-}
-
-function readSamples(inputDir: string): Sample[] {
-  const candidates = [
-    path.join(inputDir, 'samples.json'),
-    path.join(inputDir, 'input', 'samples.json'),
-  ];
-
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      const raw = fs.readFileSync(candidate, 'utf8');
-      const parsed = JSON.parse(raw) as Sample[] | SampleFile;
-      const samples = Array.isArray(parsed) ? parsed : parsed.samples ?? [];
-      if (samples.length === 0) {
-        throw new Error(`no samples found in ${candidate}`);
-      }
-      return samples;
-    }
+function readSamples(file: string): Sample[] {
+  const raw = fs.readFileSync(file, 'utf8');
+  const parsed = JSON.parse(raw);
+  const list: Sample[] = Array.isArray(parsed) ? parsed : parsed.samples;
+  if (!Array.isArray(list)) {
+    throw new Error('samples file must be an array or {samples:[...]}');
   }
-
-  throw new Error(`samples.json not found in ${inputDir}`);
+  return list.map((s) => ({
+    id: String(s.id),
+    label: String(s.label),
+    volume_ml: Number(s.volume_ml),
+    temperature_c: Number(s.temperature_c),
+    dissolved_solids_mg_l: Number(s.dissolved_solids_mg_l),
+    ph: s.ph === undefined ? undefined : Number(s.ph),
+    source: s.source === undefined ? undefined : String(s.source),
+  }));
 }
 
-function classify(solids: number): string {
-  if (solids < 300) return 'fresh';
-  if (solids < 1000) return 'brackish';
-  if (solids < 5000) return 'saline';
-  return 'hypersaline';
+function classify(s: Sample): string {
+  const d = s.dissolved_solids_mg_l;
+  if (d < 60) return 'very low';
+  if (d < 300) return 'low';
+  if (d < 600) return 'moderate';
+  if (d < 1200) return 'high';
+  return 'very high';
 }
 
-function isPotable(sample: Sample): boolean {
-  if (sample.dissolved_solids_mg_l > 600) return false;
-  if (sample.ph !== undefined && (sample.ph < 6.5 || sample.ph > 8.5)) return false;
-  return true;
+function densityGramsPerMl(s: Sample): number {
+  const t = s.temperature_c;
+  const base = 0.9982 - 0.000062 * t - 0.00000045 * t * t;
+  const salt = s.dissolved_solids_mg_l * 0.0000007;
+  return base + salt;
 }
 
-function density(sample: Sample): number {
-  const t = sample.temperature_c;
-  const solids = sample.dissolved_solids_mg_l;
-  const base = 1000 - 0.0065 * (t - 4);
-  const added = solids / 1000;
-  return Math.round((base + added) * 1000) / 1000;
+function round(value: number, digits: number): number {
+  const f = Math.pow(10, digits);
+  return Math.round((value + Number.EPSILON) * f) / f;
 }
 
 function main(): void {
-  const samples = readSamples(INPUT_DIR);
-  const results: Result[] = samples.map((s) => ({
+  const candidates = [
+    path.join(INPUT_DIR, 'samples.json'),
+    path.join(INPUT_DIR, 'input', 'samples.json'),
+  ];
+  const file = candidates.find((p) => fs.existsSync(p));
+  if (!file) {
+    throw new Error('no samples.json found in input dir: ' + INPUT_DIR);
+  }
+  const samples = readSamples(file);
+
+  const rows = samples.map((s) => ({
     id: s.id,
     label: s.label,
     volume_ml: s.volume_ml,
     temperature_c: s.temperature_c,
     dissolved_solids_mg_l: s.dissolved_solids_mg_l,
-    ph: s.ph ?? null,
-    source: s.source ?? null,
-    category: classify(s.dissolved_solids_mg_l),
-    density_kg_m3: density(s),
-    is_potable: isPotable(s),
+    ph: s.ph,
+    source: s.source,
+    classification: classify(s),
+    density_g_ml: round(densityGramsPerMl(s), 6),
+    mass_g: round(densityGramsPerMl(s) * s.volume_ml, 3),
   }));
 
-  const summary = {
-    count: results.length,
-    potable: results.filter((r) => r.is_potable).length,
-    categories: results.reduce<Record<string, number>>((acc, r) => {
-      acc[r.category] = (acc[r.category] ?? 0) + 1;
-      return acc;
-    }, {}),
+  const byClass: Record<string, number> = {};
+  for (const r of rows) {
+    byClass[r.classification] = (byClass[r.classification] || 0) + 1;
+  }
+
+  const report = {
+    competition: 'apakah-semua-air-sama',
+    sample_count: rows.length,
+    classification_counts: byClass,
+    samples: rows,
+    conclusion:
+      rows.length > 0
+        ? 'Tidak semua air sama: kelas TDS dan densitas tiap sampel berbeda.'
+        : 'Tidak ada sampel untuk dibandingkan.',
   };
 
-  const report = { samples: results, summary };
-
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  fs.writeFileSync(path.join(OUTPUT_DIR, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+  const out = path.join(OUTPUT_DIR, 'report.json');
+  fs.writeFileSync(out, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  process.stdout.write('wrote ' + out + '\n');
 }
 
 main();
