@@ -10,38 +10,29 @@
   },
   {
     "id": "rain-bandung",
-    "label": "Air hujan Bandung",
+    "label": "Hujan Bandung",
     "volume_ml": 250,
-    "temperature_c": 22,
+    "temperature_c": 24,
     "dissolved_solids_mg_l": 18,
     "ph": 5.8,
-    "source": "talang"
+    "source": "atap"
   },
   {
-    "id": "galon-bekasi",
-    "label": "Air galon Bekasi",
-    "volume_ml": 1500,
-    "temperature_c": 18,
-    "dissolved_solids_mg_l": 640,
-    "ph": 7.6,
-    "source": " depot"
-  },
-  {
-    "id": "sumur-depok",
-    "label": "Air sumur Depok",
-    "volume_ml": 400,
-    "temperature_c": 26,
+    "id": "mineral-banyuwangi",
+    "label": "Air mineral Banyuwangi",
+    "volume_ml": 330,
+    "temperature_c": 22,
     "dissolved_solids_mg_l": 410,
     "ph": 7.0,
-    "source": "bor"
+    "source": "sumur"
   },
   {
-    "id": "botol-mineral",
-    "label": "Air botol mineral",
-    "volume_ml": 330,
-    "temperature_c": 15,
-    "dissolved_solids_mg_l": 120,
-    "ph": 7.4,
-    "source": "pabrik"
+    "id": "brackish-surabaya",
+    "label": "Air payau Surabaya",
+    "volume_ml": 1000,
+    "temperature_c": 30,
+    "dissolved_solids_mg_l": 3200,
+    "ph": 8.1,
+    "source": "laut"
   }
 ]
